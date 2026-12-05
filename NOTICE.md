@@ -2,6 +2,10 @@
 
 Lulouchi is released under [BSD-3-Clause](LICENSE). This covers Lulouchi source and documentation. The third-party portions below retain their upstream notices and terms. Project names identify compatibility or provenance. Their use implies no affiliation, sponsorship or endorsement.
 
+## Apple platform compatibility
+
+Lulouchi is independently maintained. It uses the PyTorch MPS backend, which calls the Metal and Metal Performance Shaders frameworks provided by macOS. Each participating Mac uses its own local macOS installation. Apple, Mac, macOS, Apple silicon, and Metal identify the platform and technologies used. These references are for compatibility information. The applicable Apple terms govern Apple's software and developer tools. The Lulouchi license covers the project's own code and documentation. [Apple's PyTorch MPS documentation](https://developer.apple.com/metal/pytorch/) · [Apple's trademark guidelines](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html) · [Apple's software licenses](https://www.apple.com/legal/sla/)
+
 ## Example code and dependencies
 
 The examples use public upstream releases and installer-provided dependencies. They are provided under the terms of those sources. The [examples index](examples/README.md) gives the exact entry points, source revisions and data downloads. The repository and release assets contain Lulouchi's code and sanitized measurements. Git does not carry copies of datasets, annotations or model weight files.
@@ -32,4 +36,6 @@ Please tell the maintainers if you find an omitted notice, improper use or a lin
 
 ## Disclaimer
 
-The software, documentation, examples and performance measurements are provided as is under the terms of the project license. Measurements describe the tested hardware, software versions, data and run boundaries. Performance, numerical equivalence, recovery and suitability for a particular deployment are not guaranteed. Use authorized machines and data, preserve your own copies of critical checkpoints, and verify model outputs and recovery on your own setup. The warranty and liability terms in [LICENSE](LICENSE) govern Lulouchi's distribution.
+**Release-candidate testing.** Benchmark and recovery results apply to the documented hardware, software versions, workloads, and run conditions. Before relying on Lulouchi, validate the intended setup with a small supervised job, check the resource limits and numerical results, and test checkpoint restoration. Keep independent backups of important data and checkpoints. Run high-load and fault-injection drills on machines and data set aside for testing.
+
+**Warranty and liability.** The software, examples, and documentation are provided as is under the [BSD-3-Clause license](LICENSE). Its warranty disclaimer and limitations of liability apply to the extent permitted by applicable law, including to claims involving equipment damage, data loss or corruption, or interruption of operations arising from use of the software. This includes use in insufficiently tested configurations. All statutory rights and liabilities that applicable law makes non-waivable remain in effect, including liability for death or personal injury, intentional misconduct, or gross negligence where the law requires it.
