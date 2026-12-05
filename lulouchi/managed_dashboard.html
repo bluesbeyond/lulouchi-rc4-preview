@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lulouchi Training monitor</title>
+<style>:root{color-scheme:dark}body{background:#10171d;color:#eaf1f4;font:16px system-ui;margin:3rem auto;padding:0 1.5rem;max-width:1080px}h1{font-size:2rem}h2{font-size:1.2rem;margin-top:2rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;border-bottom:1px solid #344450;padding:.55em}p{color:#b9d0d6}a{color:#71e1bb}.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Training job</h1><p id="status" role="status"></p><nav><a id="jobs" href="/" hidden>Training jobs</a> <a id="resources" href="resources">Live metrics &amp; replay</a> <a id="console" href="console" hidden>Terminal output</a></nav>
+<section id="adaptive" hidden><h2>Batching and recovery</h2><p id="adaptive-progress"></p><p id="adaptive-journal"></p>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Decision</th><th>Optimizer update</th><th>Reason</th></tr></thead><tbody id="adaptive-events"></tbody></table></div></section>
+<section id="elastic" hidden><h2>Live pool expansion</h2><p id="elastic-state" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Measured window</th><th>Optimizer update</th><th>Pool samples/s</th><th>Coordinator sync wait (s/step)</th></tr></thead><tbody id="windows"></tbody></table></div>
+<p id="elastic-time"></p><p id="elastic-boundary"></p><details><summary>Recorded membership events</summary><div class="scroll"><table><thead><tr><th>Phase</th><th>Active nodes</th><th>Next sample</th><th>Reason</th></tr></thead><tbody id="elastic-events"></tbody></table></div></details></section>
+<section id="pool-plans"><h2>Run configuration</h2><p id="config"></p><div class="scroll"><table><thead><tr><th>Nodes</th><th id="shard-label">Shards per update</th><th>Microbatch</th><th>Chip</th><th>Unified memory</th><th>Latest gradient arrival</th></tr></thead><tbody id="nodes"></tbody></table></div>
+<h2 id="link-title" hidden>Round-trip latency from coordinator</h2><p id="links"></p><h2>Dataset probe</h2><div class="scroll"><table><thead><tr><th>Shards by node</th><th>Microbatches by node</th><th>Timed observations</th><th>images/s</th><th>Coordinator wait</th></tr></thead><tbody id="trials"></tbody></table></div>
+</section><section id="milestones" hidden><h2>Per 50,000 images and epoch tail</h2><table><thead><tr><th>Samples</th><th>Segment duration</th><th>Cumulative training time</th><th>Cumulative loss</th></tr></thead><tbody id="points"></tbody></table></section><h2>Training ledger</h2><div class="scroll"><table><thead><tr><th>Update</th><th>Total samples / current batch</th><th>Update duration</th><th>images/s</th><th>Update loss</th></tr></thead><tbody id="steps"></tbody></table></div>
+<script>
+const el=id=>document.getElementById(id),fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
+function fill(id,rows){el(id).replaceChildren();for(const cells of rows){const tr=el(id).insertRow();for(const v of cells)tr.insertCell().textContent=v??'—'}}
+async function refresh(){try{
+const r=await fetch('api/training',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json(),c=d.config,p=d.plan,m=d.setup.members||[],last=d.latest;
+const a=d.adaptive;el('adaptive').hidden=!a;el('pool-plans').hidden=Boolean(a);
+if(a){
+ const label={trial_increase:'Trying a larger batch',admitted:'Using a larger batch',throughput_revert:'Throughput rollback',memory_decrease:'Reduced batch for memory',retry:'Retry',halt:'Retries stopped',paused:'Paused by operator',fallback_generation:'Using the previous checkpoint',journal_rebuilt:'Recovery ledger'};
+ el('adaptive-progress').textContent=['Committed '+(a.cursor??'—')+' / '+(a.total_samples??'—')+' samples','Update '+(a.step??'—'),'Effective batch '+(a.global_batch??'—'),'Last usable batch '+(last.physical_batch??'—'),a.physical_batch&&('Next batch '+a.physical_batch)].filter(Boolean).join(' · ');
+ el('adaptive-journal').textContent=a.journal_error?'Could not read the update ledger · '+a.journal_error:'';
+ fill('adaptive-events',(a.events||[]).slice().reverse().map(e=>[new Date(e.at*1000).toLocaleTimeString(),label[e.action]||e.action,e.step,e.reason||e.kind]));
+}
+const events=d.elastic||[],trial=events.findLast(e=>e.phase==='trial'),end=events.at(-1)||{},probe=events.findLast(e=>e.phase==='probe_ready');
+const phases={baseline:'Initial topology · Measuring baseline',waiting:'Waiting for candidate',probing:'Probing the candidate in the background',probe_ready:'Probe complete',trial:'New topology trial',admitted:'Admitted',reverted:'Original shards restored',removed:'Candidate removed',skipped:'Keep the original topology'};
+el('elastic').hidden=!events.length;
+if(events.length){
+  const base=events[0],before=events.filter(e=>e.before).at(-1)?.before,after=end.after;
+  fill('elastic-events',events.map(e=>[e.phase,e.active?.join(' + '),e.next_sample,e.reason]));
+  el('elastic-state').textContent=[end.candidate,phases[end.phase],end.gain!=null&&('Measured gain '+fmt(end.gain*100)+'%'),end.noise!=null&&('Observed variation threshold '+fmt(end.noise*100)+'%'),end.reason].filter(Boolean).join(' · ');
+  fill('windows',[[base.active?.join(' + '),before],[trial?.active?.join(' + ')||'Candidate topology',after]].map(([label,w])=>[label,w?w.first_step+'–'+w.last_step:'—',fmt(w?.images_s),fmt(w?.wait_s,3)]));
+  el('elastic-time').textContent=[probe&&('Background probe '+fmt(probe.probe_s)+' s'),trial&&('Switch duration '+fmt(trial.switch_s,3)+' s'),end.first_trial_step_s!=null&&('First update with the new pool '+fmt(end.first_trial_step_s,3)+' s'),end.phase==='reverted'&&('Rollback pause '+fmt(end.switch_s,3)+' s')].filter(Boolean).join(' · ');
+  el('elastic-boundary').textContent=['Global batch '+base.global_batch,base.shards?.join(' / '),trial&&('After update '+trial.after_step+' → '+trial.shards.join(' / ')),trial&&('Next sample '+trial.next_sample)].filter(Boolean).join(' · ');
+}
+el('resources').href=d.resource_url||'resources';el('jobs').hidden=!d.job_id;el('console').hidden=!d.console;
+el('status').textContent=[d.state.action,d.state.phase,d.state.error,d.state.process_s&&('End to end '+fmt(d.state.process_s)+' s')].filter(Boolean).join(' · ');
+el('config').textContent=[d.setup.model_class||c.workload?.factory||c.model?.factory,c.seed!=null&&('Seed '+c.seed),c.data,c.loader_workers!=null&&('DataLoader workers per node '+c.loader_workers)].filter(Boolean).join(' · ');
+el('link-title').hidden=!c.latency?.length;
+el('links').textContent=(c.latency||[]).map(m=>m.node+' · Median '+fmt(m.median_ms,3)+' ms · P95 '+fmt(m.p95_ms,3)+' ms · '+m.replies+'/'+m.sent+' Response').join(', ');
+el('milestones').hidden=!d.milestones.length;
+fill('points',d.milestones.map(p=>[p.images,fmt(p.segment_s),fmt(p.train_s),fmt(p.train_loss,5)]));
+el('shard-label').textContent=c.mode==='script'?'Shard weights':'Shards per update';
+const latestPlan=events.filter(e=>e.active).at(-1);
+const names=latestPlan?.active||c.names||[], hw=[...m];if(trial)hw.push(trial.candidate_identity);
+fill('nodes',names.map((name,i)=>[name,(latestPlan?.shards||p.shards||last.shards||c.initial_shards||[])[i],c.mode==='script'?'Set by the script':(latestPlan?.micro||p.microbatches||last.micro||c.initial_micro||[])[i],hw[i]?.hardware?.chip,hw[i]?.physical_bytes?fmt(hw[i].physical_bytes/2**30,0)+' GiB':'—',last.names&&last.names[i]!==name?'—':fmt(last.ranks?.[i]?.gradient_delivery_s,3)]));
+fill('trials',d.trials.map(t=>[t.shards.join(' / '),t.microbatches.join(' / '),t.replicates,fmt(t.images_s),fmt(t.root_wait_s,3)]));
+fill('steps',d.steps.slice().reverse().map(s=>[s.step,s.images??s.batch_images,fmt(s.step_s),fmt(s.images_s),fmt(s.loss,5)]));
+}catch(e){el('status').textContent='Monitoring connection unavailable'}finally{setTimeout(refresh,4000)}}refresh();
+</script></html>

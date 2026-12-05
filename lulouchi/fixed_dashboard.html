@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lulouchi · Fixed-pool training</title>
+<style>html{color-scheme:dark}body{margin:0;background:#10171d;color:#eaf1f4;font:16px system-ui,sans-serif}main{max-width:1240px;margin:4vh auto;padding:0 24px}header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(25px,4vw,43px);letter-spacing:-.04em;margin:.3em 0}h2{margin:28px 0 12px;font-size:20px}small,p,th{color:#b1c5cc}th,td{padding:11px;border-bottom:1px solid #31404b;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.panel{background:#16222b;border:1px solid #334550;border-radius:12px;overflow:auto}.active{color:#71e1bb}progress{accent-color:#71e1bb;width:115px}a{color:#76dcbd}select{padding:5px}</style>
+<main><header><h1>Fixed-pool training allocation</h1><small id="now"></small></header><p>ResNet-50 · iNaturalist 2021 mini · Each group <span id="target">—</span> images · Effective batch <span id="global-batch">—</span> · Microbatches selected by measurement <span id="limits"></span></p>
+<p id="notice" class="active"></p><div class="panel"><table><thead><tr><th>Topology</th><th>Status</th><th>Shards / microbatches</th><th>Images trained</th><th>Progress</th><th>Images/s</th><th>Cumulative loss</th><th>Training time</th><th>End-to-end time</th></tr></thead><tbody id="groups"></tbody></table></div>
+<section id="hub" hidden><h2>Studio 2 Coordinator · Three-Mac links and shards</h2>
+<p id="hub-plan"></p><div class="panel"><table><thead><tr><th>Link</th><th>Idle RTT Median / P95(ms)</th><th>Response</th><th>Load RTT Median / P95(ms)</th><th>Response</th></tr></thead><tbody id="hub-latency"></tbody></table></div>
+<h2>MacBook Samples-per-update probe</h2><div class="panel"><table><thead><tr><th>B / A / MacBook Shards</th><th>Timed updates</th><th>Pool images/s</th><th>B / A / MacBook Gradient arrival (s)</th><th>B Wait (s/step)</th><th>MacBook arrival gap relative to the Studios (s)</th></tr></thead><tbody id="hub-trials"></tbody></table></div></section>
+<section id="balance" hidden><h2>Two-Studio gradient arrival</h2><div class="panel"><table><thead><tr><th>Topology</th><th>Completed updates</th><th>First to finish in last update</th><th>Mean arrival gap (A − B)</th><th>B Updates finishing first</th><th>A Updates finishing first</th><th>B Cumulative synchronization wait</th></tr></thead><tbody id="balance-rows"></tbody></table></div><p><small>A positive value means the coordinator B finished first. A negative value means A finished first. Cumulative wait grows with completed updates.</small></p><a href="http://127.0.0.1:8797/">View earlier complete experiments</a></section>
+<h2>Per 50,000 training images</h2><div class="panel"><table><thead><tr><th>Topology</th><th>Cumulative images</th><th>Segment duration</th><th>Segment images/s</th><th>Segment loss</th><th>Cumulative training time</th><th>Cumulative images/s</th><th>Cumulative loss</th></tr></thead><tbody id="milestones"></tbody></table></div>
+<h2>Latest completed update <select id="group"></select></h2><p id="detail"></p><div class="panel"><table><thead><tr><th>Nodes</th><th>Images</th><th>CPU Read/decode¹</th><th>CPU Augmentation¹</th><th>Loader wait</th><th>MPS Forward</th><th>MPS Backward</th><th>Gradient return</th><th>Gradient arrival</th><th>Wait after finishing first</th><th>Peak system memory</th><th>Physical capacity</th><th>CPU Mean</th><th>GPU Mean</th><th>GPU Frequency</th><th>GPU Power</th><th>Memory pressure</th></tr></thead><tbody id="nodes"></tbody></table></div><p><small>¹ Decoding and augmentation show summed loader work. Nodes and loader threads run concurrently.</small></p>
+<h2>Workload probe · 3 repetitions per setting</h2><div class="panel"><table><thead><tr><th>Topology</th><th>Configuration / repeats</th><th>Measured microbatch</th><th>Pool images/s</th><th>Effective images/s by node¹</th><th>Full update</th><th>Coordinator wait</th><th id="probe-gap-heading" hidden>A − B Arrival gap</th><th>Measured shards</th></tr></thead><tbody id="trials"></tbody></table></div><p><small>¹ Per-node rates include forward, backward and loader wait. Placement also accounts for communication and CPU data throughput.</small></p><h2>Throughput by topology</h2><p id="gains"></p><section id="validation" hidden><h2>Validation on the same machine</h2><p id="val-progress"></p><div class="panel"><table><thead><tr><th>Topology</th><th>Validation images</th><th>Validation loss</th><th>Top-1</th><th>Top-5</th><th>Validation time</th></tr></thead><tbody id="val-rows"></tbody></table></div></section></main>
+<script>
+const el=id=>document.getElementById(id),names={A:'Studio A',B:'Studio B',M:'MacBook'},name=k=>(data?.case_labels?.[k]||{'BA-5000':'Studio B + Studio A · Local batch','BMA-local':'Studio B + MacBook + Studio A · Local batch'}[k]||Array.from(k).map(i=>names[i]).join(' + ')),num=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—',sec=v=>Number.isFinite(v)?num(v,2)+' s':'—';
+function row(tb,values){const tr=tb.insertRow();for(const v of values){const td=tr.insertCell();if(typeof v==='object')td.append(v);else td.textContent=v}}
+function metric(samples, key, unit, digits=1) {
+  const values=(samples||[]).map(r=>r[key]).filter(Number.isFinite);
+  return values.length ? num(values.reduce((a,b)=>a+b,0)/values.length,digits)+unit : '—';
+}
+let data;
+function paint(){const limits=data.micro_limits||{};el('limits').textContent=limits.A&&limits.M?' · Physical batch limit:Studio '+limits.A+' / MacBook '+limits.M:'';el('global-batch').textContent=data.experiment!=='studio_pair_balance'&&data.queue_order.some(k=>k.includes('-'))?'Set per topology':data.global_batch.toLocaleString();el('target').textContent=data.training_images.toLocaleString();const g=data.groups,sel=el('group'),chosen=sel.value;el('now').textContent='Updated '+new Date(data.now*1000).toLocaleTimeString();el('notice').textContent=data.matching.message||'';sel.replaceChildren(new Option('Current topology',''),...g.map(x=>new Option(name(x.case),x.case)));sel.value=chosen;el('groups').replaceChildren();for(const x of g){const bar=document.createElement('progress');bar.max=data.training_images;bar.value=x.progress.images||0;row(el('groups'),[name(x.case),x.status,(x.plan.shards||x.last.shards||[]).join(' + ')+' / '+(x.plan.micro||x.last.micro||[]).join(' + '),bar.value.toLocaleString(),bar,num(x.progress.images_s),num(x.progress.loss,4),sec(x.progress.train_s),sec(x.timing.process_s)])}
+const hub=data.hub;
+el('hub').hidden=!hub;
+if(hub){
+  el('global-batch').textContent=hub.selected?'Pair 5,000 · Three Macs '+hub.selected.reduce((a,b)=>a+b,0).toLocaleString():'Pair 5,000 · Three-Mac probe results';
+  el('hub-plan').textContent=hub.selected?'Training shards (Studio 2 / Studio 1 / MacBook) '+hub.selected.join(' / '):'Studio 2 receives 2,600 images and Studio 1 receives 2,400. The MacBook uses a physical microbatch of 140. Each setting has three timed updates after warm-up.';
+  el('hub-latency').replaceChildren();
+  for(const [k,label] of Object.entries({BA:'Studio 2 ↔ Studio 1',BM:'Studio 2 ↔ MacBook',AM:'Studio 1 ↔ MacBook'})){
+    const v=[label];
+    for(const phase of ['idle','loaded']){
+      const m=hub.rtt[phase][k];v.push(m?num(m.median_ms,3)+' / '+num(m.p95_ms,3):'—',m?m.received+' / '+m.sent:'—');
+    }
+    row(el('hub-latency'),v);
+  }
+  el('hub-trials').replaceChildren();
+  for(const t of hub.trials)row(el('hub-trials'),[t.shards.join(' / '),t.steps+' / 3',num(t.rate,2),t.arrival_s.map(v=>num(v,2)).join(' / '),num(t.root_wait_s,3),num(t.mac_gap_s,3)]);
+}
+const pair=data.experiment==='studio_pair_balance';
+el('balance').hidden=!pair;
+el('balance-rows').replaceChildren();
+if(pair){
+  el('limits').textContent=' · Studio Safe physical batch limit '+limits.B;
+  for(const group of g.filter(group=>group.case!=='BAM')){
+    const m=group.balance||{};
+    const first=Number.isFinite(m.last_gap_s)?(m.last_gap_s===0?'At the same time':(m.last_gap_s>0?'B':'A')+' earlier '+sec(Math.abs(m.last_gap_s))):'—';
+    row(el('balance-rows'),[name(group.case),m.updates||0,first,sec(m.avg_gap_s),m.root_first??'—',m.worker_first??'—',sec(m.root_wait_s)]);
+  }
+}
+el('milestones').replaceChildren();
+for(const group of g) for(const point of group.milestones||[]) {
+  row(el('milestones'),[name(group.case),point.images.toLocaleString(),sec(point.segment_s),num(point.segment_images_s),num(point.segment_loss,4),
+    sec(point.total_s),num(point.images_s),num(point.loss,4)]);
+}
+if(!el('milestones').rows.length) row(el('milestones'),['Waiting for the first 50,000 images','—','—','—','—','—','—','—']);
+const x=g.find(x=>x.case===chosen)||g.find(x=>x.status==='Training')||g.find(x=>x.status==='Batch-size probe'||x.status==='Measuring allocations')||g.filter(x=>x.last.step).at(-1)||g[0];let s=x.last;el('detail').textContent=name(x.case)+' · '+x.source+(s.step?' · Update '+s.step+' · Full update '+sec(s.step_s)+' · Sync wait '+sec(s.sync_wait_s):' · Waiting for the first completed update');el('nodes').replaceChildren();for(const [i,r] of (s.ranks||[]).entries())row(el('nodes'),[names[x.case[i]],r.count,sec(r.read_decode_worker_s),sec(r.augment_worker_s),sec(r.loader_wait_s),sec(r.mps_forward_s),sec(r.mps_backward_s),sec(r.gradient_return_s),sec(r.gradient_delivery_s),sec(r.wait_after_delivery_s),num(r.system_peak_bytes/2**30)+' GiB',num(r.memory.physical_bytes/2**30,0)+' GiB',metric(r.samples,'cpu_pct','%'),metric(r.samples,'gpu_pct','%'),metric(r.samples,'gpu_freq_mhz',' MHz',0),metric(r.samples,'gpu_watts',' W'),({1:'Nominal',2:'Elevated',4:'Serious'})[r.pressure]||'—']);
+el('probe-gap-heading').hidden=!pair;el('trials').replaceChildren();for(const x of g)for(const t of x.trials||[])row(el('trials'),[name(x.case),t.name+' · '+t.step+' / 3',t.micro.join(' / '),num(t.images_s),t.rates.map(v=>num(v)).join(' / '),sec(t.step_s),sec(t.wait_s),...(pair?[sec(t.peer_minus_root_s)]:[]),t.shards.join(' / ')]);
+const validation=data.validation||{};
+el('validation').hidden=!Object.keys(validation).length;
+el('val-rows').replaceChildren();
+for(const group of g) {
+  const v=group.validation||{};
+  if(v.val_images)row(el('val-rows'),[name(group.case),v.val_images.toLocaleString(),num(v.val_loss,4),num(100*v.top1,2)+'%',num(100*v.top5,2)+'%',sec(v.seconds)]);
+}
+el('val-progress').textContent=validation.complete?g.length+' validation groups completed.':(validation.case?name(validation.case)+' · '+validation.images.toLocaleString()+' / '+validation.total.toLocaleString():'');
+const gains=Object.entries(data.comparison.gains||{});el('gains').textContent=gains.length?gains.map(([k,v])=>name(k)+' Relative '+name(v.relative_to)+' '+num(v.gain*100,2)+'%').join('；'):'Waiting for training and baselines to finish.'}
+el('group').onchange=()=>data&&paint();async function refresh(){try{data=await(await fetch('/api/training',{cache:'no-store'})).json();paint()}catch{el('now').textContent='Waiting for the monitoring connection'}finally{setTimeout(refresh,4000)}}refresh();
+</script></html>

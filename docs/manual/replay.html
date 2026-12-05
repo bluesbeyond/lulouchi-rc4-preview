@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lulouchi run replay</title>
+<style>
+:root{font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#152b34;background:#f2f5f5;--green:#0a7167;--blue:#35668a;--muted:#50636b}
+*{box-sizing:border-box}
+body{margin:0}
+header{padding:17px max(4vw,16px);color:#f7ffff;background:#12323a;display:flex;gap:18px;align-items:center;justify-content:space-between}
+header span{color:#c8e5e2;font-size:.84rem}
+main{max-width:1180px;margin:auto;padding:30px 32px 24px}
+h1,h2,p{margin:0}
+h1{font-size:2.2rem;letter-spacing:-.035em}
+h2{font-size:1.1rem;margin-bottom:9px}
+p,small{color:var(--muted);line-height:1.5}
+nav{margin:14px 0;display:flex;gap:9px;flex-wrap:wrap}
+nav a{padding:8px 12px;border:1px solid #c1d4d3;border-radius:7px;color:#213c44;text-decoration:none;background:#fff}
+nav a[aria-current="page"]{background:#d8eeeb;border-color:#60a098}
+.cards,.charts,.columns{display:grid;gap:11px}
+.cards{grid-template-columns:repeat(4,1fr);margin:18px 0 12px}
+.card,.panel{background:#fff;border:1px solid #d8e2e2;border-radius:10px;padding:14px 17px}
+.card strong{display:block;font-size:1.37rem;margin-top:3px;font-variant-numeric:tabular-nums}
+.card span{font-size:.83rem;color:var(--muted)}
+.charts{grid-template-columns:1fr 1fr;margin:12px 0}
+.columns{grid-template-columns:1fr 1fr;margin-top:12px}
+canvas{display:block;width:100%;height:auto}
+label{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:var(--green)}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:7px 3px;border-bottom:1px solid #dce7e5;font-size:.86rem}
+td:last-child,th:last-child{text-align:right}
+.note{font-size:.79rem;padding-top:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:4px;background:var(--green)}
+.dot.blue{background:var(--blue)}
+@media(max-width:720px){main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.charts,.columns{grid-template-columns:1fr}}
+</style>
+<header><b>Lulouchi</b><span>Archived run · read-only replay</span></header>
+<main>
+<nav aria-label="Recordings"><a href="?case=detr">Classic DETR</a><a href="?case=vit">ViT detection</a><a href="?case=recovery">MPS recovery</a></nav>
+<div id="content"></div>
+</main>
+<script src="replay-data.js"></script>
+<script>
+const query=new URLSearchParams(location.search);
+const selected=query.get("case");
+const key=Object.hasOwn(ARCHIVE,selected)?selected:"detr";
+const record=ARCHIVE[key];
+document.querySelector(`a[href="?case=${key}"]`).setAttribute("aria-current","page");
+const content=document.getElementById("content");
+const number=new Intl.NumberFormat("en-US");
+const fixed=(n,p=2)=>Number(n).toFixed(p);
+const card=(label,value)=>`<div class="card"><span>${label}</span><strong>${value}</strong></div>`;
+const table=(labels,rows)=>`<table><thead><tr>${labels.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+if(key==="recovery"){
+ content.innerHTML=`<h1>Same-microbatch recovery</h1><p>Two connected Macs on MPS with one simulated memory warning.</p>
+ <div class="cards">${card("Committed samples","17")}${card("Optimizer updates","3")}
+ ${card("Restart cursor",record.cursor)}${card("Maximum loss difference",record.loss_delta.toExponential(2))}</div>
+ <div class="panel"><h2>Update ledger</h2>${table(["Update","Committed sample range","Actual pool microbatch"],record.windows.map((w,i)=>[i+1,`${w[0]} to ${w[1]-1}`,record.actual_pool_microbatches[i]]))}</div>
+ <div class="columns"><div class="panel"><h2>Event</h2><p>Soft warning on Worker after update 1. Cache release and recheck. Both ranks restarted from the committed checkpoint at sample 8.</p></div><div class="panel"><h2>Resume</h2><p>Physical batch limit stayed at 8. The last update used the one remaining sample. Final model parameters matched the single-Mac reference within tolerance.</p></div></div>`;
+}else{
+ const data=record.series;
+ const efficiency=table(["Topology","Images/s","Job time"],record.compare.map(x=>[x.role,fixed(x.throughput),fixed(x.wall)+" s"]));
+ content.innerHTML=`<h1>${record.name} · COCO 2017</h1>
+ <p>Complete training epoch · ${number.format(record.images)} images · ${number.format(record.updates)} optimizer updates</p>
+ <div class="cards">${card("Short-test throughput gain",fixed(record.speedup)+"×")}
+ ${card("Short-test time saved",fixed(record.saved,0)+"%")}${card("Full epoch training rate",fixed(record.rate)+" img/s")}
+ ${card("Full job including validation",fixed(record.wall/60,1)+" min")}</div>
+ <div class="panel"><label for="step">Replay by committed update <strong id="position"></strong></label>
+ <input id="step" type="range" min="1" max="${data.length}" step="1" aria-label="Committed update"></div>
+ <div class="charts">
+ <div class="panel"><h2>Training loss</h2><canvas id="loss" width="640" height="192" aria-label="Loss over optimizer updates"></canvas></div>
+ <div class="panel"><h2>Per-update physical memory peak</h2><canvas id="memory" width="640" height="192" aria-label="Memory in GiB by update"></canvas>
+ <small><span class="dot"></span>${record.nodes[0]} &nbsp; <span class="dot blue"></span>${record.nodes[1]} · GiB</small></div></div>
+ <div class="columns"><div class="panel"><h2>Selected update</h2><div id="detail"></div><p class="note" id="event"></p></div>
+ <div class="panel"><h2>Measured short comparison</h2>${efficiency}<p class="note">Same ${record.budget} images, four updates. Throughput excludes the first update. Job time includes startup.</p></div></div>`;
+ function renderChart(id,series,index,max,label,colors) {
+   const c=document.getElementById(id),ctx=c.getContext("2d");
+   const left=53,top=12,w=c.width-left-10,h=c.height-top-25;
+   ctx.clearRect(0,0,c.width,c.height);
+   ctx.font="13px -apple-system,system-ui";
+   ctx.textAlign="right";
+   for(let j=0;j<=4;j++){
+     const value=j*max/4,y=top+h-j*h/4;
+     ctx.strokeStyle="#e2eaea";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+w,y);ctx.stroke();
+     ctx.fillStyle="#52676d";ctx.fillText(fixed(value,label==="GiB"?0:1),left-7,y+4);
+   }
+   const x=i=>left+w*i/(data.length-1),y=n=>top+h-h*n/max;
+   series.forEach((col,z)=>{
+     ctx.strokeStyle=colors[z];ctx.lineWidth=1.45;ctx.beginPath();
+     data.forEach((r,i)=>i?ctx.lineTo(x(i),y(r[col])):ctx.moveTo(x(i),y(r[col])));
+     ctx.stroke();
+   });
+   ctx.beginPath();ctx.strokeStyle="#52676d";ctx.lineWidth=1.25;ctx.setLineDash([4,3]);
+   ctx.moveTo(x(index),top);ctx.lineTo(x(index),top+h);ctx.stroke();ctx.setLineDash([]);
+   ctx.textAlign="left";ctx.fillText("Update 1",left,top+h+20);
+   ctx.textAlign="right";ctx.fillText(number.format(record.updates),left+w,top+h+20);
+ }
+ function update(i){
+   const r=data[i];
+   document.getElementById("position").textContent=`${number.format(r[0])} / ${number.format(record.updates)} · ${number.format(r[1])} images`;
+   renderChart("loss",[3],i,Math.ceil(Math.max(...data.map(x=>x[3]))/10)*10,"loss",["#0a7167"]);
+   renderChart("memory",[5,6],i,Math.ceil(Math.max(...data.map(x=>Math.max(x[5],x[6])))/40)*40,"GiB",["#0a7167","#35668a"]);
+   document.getElementById("detail").innerHTML=table(["Metric","Recorded value"],[
+      ["Loss and step time",fixed(r[3],4)+" · "+fixed(r[4])+" s"],
+      ["Coordinator / worker memory",fixed(r[5],1)+" / "+fixed(r[6],1)+" GiB"],
+      ["Coordinator / worker ready wait",fixed(r[7],3)+" / "+fixed(r[8],3)+" s"],
+      ["Gradient exchange, time and payload",fixed(r[9],3)+" s · "+fixed(r[10]/1048576)+" / "+fixed(r[11]/1048576)+" MiB"],
+      ["Actual microbatches, coordinator / worker",r[12].join("+")+" / "+r[13].join("+")],
+   ]);
+   const evt=record.recycles.find(x=>x.step===r[0]);
+   document.getElementById("event").textContent=evt?`Planned restart after this update: ${fixed(evt.gap)} s.`:
+      "Per-update peaks come from both training processes. GPU utilization and thermal state were not measured in this archive.";
+ }
+ const slider=document.getElementById("step");
+ slider.value=Math.min(data.length,Math.max(1,Number(query.get("step"))||data.length));
+ slider.addEventListener("input",()=>update(Number(slider.value)-1));
+ update(Number(slider.value)-1);
+}
+</script>
+</html>

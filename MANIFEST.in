@@ -1,0 +1,7 @@
+include LICENSE NOTICE.md CHANGELOG.md CONTRIBUTING.md
+include lulouchi/misc/README.md
+
+recursive-include LICENSES *.txt
+recursive-include examples *.py *.toml *.plist *.sh *.json *.md
+recursive-include tests *.py
+recursive-include docs *.md *.txt *.html *.js *.png

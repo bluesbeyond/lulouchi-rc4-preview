@@ -1,0 +1,32 @@
+[cluster]
+workers = []
+# For a pool, replace workers with inventory = "machines.toml".
+# members = ["Studio 1", "MacBook"]  # Coordinator is always first and implicit.
+
+[prepare]
+code = "workload"
+dataset = "/Users/Shared/datasets/inaturalist2021/train_mini"
+workspace = "/Users/Shared/lulouchi"
+interface = "bridge0"
+
+[model]
+file = "model.py"
+factory = "network"
+kwargs = { classes = 10000 }
+
+[workload]
+# This historical experiment uses per-rank training BatchNorm.
+shard_contract = "rank_local_sample_mean"
+dataset = "dataset"
+loss = "loss"
+optimizer = "optimizer"
+
+[training]
+seed = 197
+loader_workers = 3
+shards = [64]
+microbatches = [16]
+micro_limits = [32]
+
+[probe]
+seconds = 360

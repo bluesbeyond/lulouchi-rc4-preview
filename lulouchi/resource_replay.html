@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run telemetry · Lulouchi</title>
+<style>
+:root{color-scheme:light;--paper:#f6f8f5;--ink:#183730;--faint:#526d63;--line:#cdd9d2;--accent:#086e59;--surface:white;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}header{background:#173c33;color:white;padding:.9rem max(5vw,1rem);display:flex;align-items:center;justify-content:space-between}header a{color:#e0f4eb}main{max-width:1240px;margin:auto;padding:1.6rem clamp(1rem,3vw,2.8rem) 4rem}h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.045em;margin:.25rem 0}h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .6rem}h3{font-size:1rem;margin:0}.muted,small{color:var(--faint)}button,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:.4rem;padding:.35rem .7rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}:focus-visible{outline:3px solid #c27612;outline-offset:2px}.title,.toolbar,.axis,.fighead{display:flex;align-items:center;gap:.75rem;justify-content:space-between;flex-wrap:wrap}.switch{display:flex;gap:.25rem}.toolbar{margin-top:1rem}.time{font-variant-numeric:tabular-nums;font-weight:600}input[type=range]{width:100%;accent-color:var(--accent);margin:.6rem 0}.panel{border:1px solid var(--line);background:var(--surface);border-radius:.7rem;padding:1rem 1.15rem;margin-top:1.1rem}.axis{color:var(--faint);font-size:.78rem}.metrics{display:flex;gap:1.7rem;flex-wrap:wrap}.metrics div{display:grid}.metrics b{font-variant-numeric:tabular-nums;font-size:1.25rem}canvas{width:100%;height:175px;display:block;margin:.7rem 0 .25rem}.legend{display:flex;gap:.8rem;flex-wrap:wrap}.legend span:before{content:'';display:inline-block;background:var(--series);width:.8rem;height:.2rem;vertical-align:middle;margin-right:.35rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:.55rem .45rem;white-space:nowrap;font-variant-numeric:tabular-nums}th{color:var(--faint);font-size:.82rem}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}p{margin:.25rem 0}.error{color:#974512}.stamp{font-variant-numeric:tabular-nums}#status{min-height:1.5rem}
+</style></head>
+<body>
+<header><strong>Lulouchi</strong><a href="training">Training details</a></header>
+<main>
+<div class="title"><h1>Run telemetry</h1><div class="switch" aria-label="Display mode"><button id="live" aria-pressed="false">Live</button><button id="replay" aria-pressed="false">Replay</button></div></div>
+<p id="status" class="muted" role="status">Opening run archive…</p>
+<div id="content" hidden>
+<section class="panel" aria-label="Timeline">
+<div class="toolbar"><h2>Timeline</h2><output id="cursor-label" class="time" for="cursor"></output></div>
+<label><span class="muted">Coordinator time</span><input type="range" id="cursor" aria-label="Recorded time" step="0.001"></label>
+<div class="axis"><span id="begin"></span><span id="end"></span></div>
+</section>
+<section class="panel">
+<div class="fighead"><h2>Node history</h2><label>Metric <select id="metric"><option value="physical">Physical memory occupied (%)</option><option value="available">Reclaimable estimate (GiB available)</option><option value="cpu_pct">CPU utilization (%)</option><option value="gpu_pct">GPU utilization (%)</option><option value="rx_bps">Network receive (Mbit/s)</option><option value="tx_bps">Network send (Mbit/s)</option><option value="cpu_watts">CPU power (W)</option><option value="gpu_watts">GPU power (W)</option><option value="ane_watts">ANE power (W)</option><option value="app_cpu_cores">Observed app CPU (cores)</option><option value="app_summed_rss_bytes">Observed app RSS sum (GiB)</option></select></label></div>
+<canvas id="plot" role="img" aria-label="Resource readings per node over time"></canvas><div id="plot-axis" class="axis"></div><div id="legend" class="legend"></div><p id="plot-note" class="muted"></p>
+</section>
+<section class="panel"><h2>Resources at this sample</h2><div class="scroll"><table><thead><tr><th>Node</th><th>Last received</th><th>Physical use</th><th>Installed</th><th>Free + inactive</th><th>CPU</th><th>GPU</th><th>GPU driver</th><th>Thermal</th><th>RX / TX, Mbit/s</th><th>CPU / GPU / ANE, W</th></tr></thead><tbody id="nodes"></tbody></table></div><p id="node-note" class="muted"></p></section>
+<section class="panel" id="app-box" hidden><h2>Observed application</h2><div class="scroll"><table><thead><tr><th>Node</th><th>Application</th><th>Processes</th><th>RSS sum</th><th>CPU cores</th></tr></thead><tbody id="apps"></tbody></table></div><p class="muted">RSS can count shared pages more than once. CPU is averaged across consecutive readings of continuing processes in the application tree.</p></section>
+<section class="panel"><h2>Training at selected time</h2><p id="step-note" class="muted"></p><div id="step" class="metrics"></div><div class="scroll"><table id="rank-box" hidden><thead><tr><th>Rank</th><th>Samples</th><th>MPS tensors</th><th>MPS driver</th><th>Loader wait</th><th>Gradient wait</th><th>Forward / backward</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
+<section class="panel" id="event-box" hidden><h2>Node events</h2><ul id="events"></ul></section>
+<details class="panel"><summary>Recorded values</summary><pre id="raw"></pre></details>
+</div></main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const num=(v,d=1)=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
+const fmt=(v,d,unit)=>Number.isFinite(v)?num(v,d)+unit:'—';
+const gib=v=>Number.isFinite(v)?fmt(v/2**30,2,' GiB'):'—';
+const when=t=>Number.isFinite(t)?new Date(t*1000).toLocaleString(undefined,{hour12:false}):'—';
+const metricReady=n=>n&&n.online!==false&&!n.error;
+const used=n=>Number.isFinite(n?.physical_free_bytes)&&n.memory_total>0?100*(1-n.physical_free_bytes/n.memory_total):null;
+const unit=(v,divisor)=>Number.isFinite(v)?v/divisor:null;
+const colors=['#127361','#b4502e','#3c67a0','#8a4876','#74682a','#476878'];
+const url=new URL(location.href),initialAt=url.searchParams.get('at');
+let mode=url.searchParams.get('mode'),desired=initialAt===null?null:Number(initialAt),latest=null,sequence=0,timer;
+if(!['live','replay'].includes(mode)) mode=initialAt!==null?'replay':null;
+if(!Number.isFinite(desired)) desired=null;
+let followRunStatus=mode===null;
+const terminal=phase=>['complete','failed','interrupted','cancelled','stopped','halted','paused'].includes(phase);
+function selectMode(value){
+ mode=value;byId('live').setAttribute('aria-pressed',String(mode==='live'));byId('replay').setAttribute('aria-pressed',String(mode==='replay'));
+}
+function switchMode(value){
+ followRunStatus=false;desired=value==='live'?null:latest?.sampled_at??desired;selectMode(value);refresh();
+}
+byId('live').onclick=()=>switchMode('live');byId('replay').onclick=()=>switchMode('replay');
+byId('cursor').oninput=e=>{followRunStatus=false;desired=Number(e.target.value);selectMode('replay');byId('cursor-label').textContent=when(desired);clearTimeout(timer);++sequence;timer=setTimeout(refresh,100)};
+byId('metric').onchange=draw;
+function tdRows(target,rows){
+ const body=byId(target);body.replaceChildren();
+ for(const cells of rows){const tr=body.insertRow();for(const cell of cells)tr.insertCell().textContent=cell??'—'}
+}
+function lineValue(n,key){
+ if(!metricReady(n))return null;
+ if(key==='physical')return used(n);
+ if(key==='available')return unit(n.memory_available,2**30);
+ if(key==='app_summed_rss_bytes')return unit(n.app_summed_rss_bytes,2**30);
+ if(key==='rx_bps'||key==='tx_bps')return unit(n[key],1e6);
+ return n[key];
+}
+function draw(){
+ if(!latest?.history.length)return;
+ const rows=latest.history, start=rows[0].t, end=rows.at(-1).t;
+ const canvas=byId('plot'),width=canvas.clientWidth,height=canvas.clientHeight;
+ if(!width)return;
+ const scale=window.devicePixelRatio||1;canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ const key=byId('metric').value,top=10,bottom=height-18,left=42,right=width-7,names=new Map();
+ let maxObserved=0,observed=0;
+ for(const r of rows)for(const [id,n] of Object.entries(r.nodes)){
+   names.set(id,n.name||id);const y=lineValue(n,key);if(Number.isFinite(y)){observed++;maxObserved=Math.max(maxObserved,y)}
+ }
+ const max=['physical','cpu_pct','gpu_pct'].includes(key)?100:Math.max(1,maxObserved);
+ for(let i=0;i<=2;i++){const y=bottom-(bottom-top)*i/2;ctx.strokeStyle='#dce5df';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#526d63';ctx.font='11px system-ui';ctx.fillText(num(max*i/2),0,y+4)}
+ const intervals=rows.slice(1).map((r,i)=>r.t-rows[i].t).filter(v=>v>0).sort((a,b)=>a-b);
+ const cadence=latest.interval||intervals[Math.floor(intervals.length/2)]||5;
+ byId('legend').replaceChildren();
+ let idx=0;
+ for(const [id,name] of names){
+   const color=colors[idx++%colors.length],label=document.createElement('span');label.textContent=name;label.style.setProperty('--series',color);byId('legend').append(label);
+   ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;let prev=null;
+   for(const r of rows){
+     const v=lineValue(r.nodes[id],key);if(!Number.isFinite(v)){prev=null;continue}
+     const t=r.nodes[id].last_seen??r.t;
+     if(prev&&t===prev.t)continue;
+     if(t<start)continue;
+     const x=left+(right-left)*(end>start?(t-start)/(end-start):.5),y=bottom-(bottom-top)*v/max;
+     if(prev&&t-prev.t<=2.2*cadence){ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(x,y);ctx.stroke()}
+     ctx.beginPath();ctx.arc(x,y,1.6,0,2*Math.PI);ctx.fill();prev={x,y,t};
+   }
+ }
+ byId('plot-axis').textContent=when(start)+' – '+when(end);
+ byId('plot-note').textContent=observed?rows.length+' recorded samples in this window. Move the timeline to inspect earlier samples.':'This metric has no readings in the selected window.';
+}
+function render(d){
+ latest=d;
+ const phase=d.run_phase;
+ if(followRunStatus)selectMode(d.default_mode==='auto'?(['running','starting','recovering'].includes(phase)?'live':'replay'):d.default_mode||'replay');else selectMode(mode);
+ const ready=d.status==='ready';
+ byId('content').hidden=!ready;
+ byId('status').textContent=(mode==='live'?'Live · ':'Replay · ')+(ready?(terminal(phase)?'Run '+phase+' · ': '')+'Recorded '+when(d.sampled_at):d.message);
+ if(!ready)return;
+ const slider=byId('cursor');slider.min=d.range.start;slider.max=d.range.end;slider.value=d.cursor??d.sampled_at;
+ byId('cursor-label').textContent=when(Number(slider.value));byId('begin').textContent=when(d.range.start);byId('end').textContent=when(d.range.end);
+ byId('node-note').textContent='Physical use is installed memory minus physical free pages. Free + inactive estimates reclaimable memory.';
+ tdRows('nodes',d.nodes.map(n=>{const ok=metricReady(n);return [n.name||n.id,n.error||(!ok?'No sample':when(n.last_seen??d.sampled_at)),ok?fmt(used(n),1,'%'):'—',gib(n.memory_total),ok?gib(n.memory_available):'—',ok?fmt(n.cpu_pct,1,'%'):'—',ok?fmt(n.gpu_pct,1,'%'):'—',ok?gib(n.gpu_memory):'—',ok?n.thermal_pressure:'—',ok?[n.rx_bps,n.tx_bps].map(v=>num(unit(v,1e6),2)).join(' / '):'—',ok?[n.cpu_watts,n.gpu_watts,n.ane_watts].map(v=>num(v)).join(' / '):'—']}));
+ const apps=d.nodes.filter(n=>n.observed_app);byId('app-box').hidden=!apps.length;
+ tdRows('apps',apps.map(n=>[n.name,n.observed_app,n.app_processes?Object.keys(n.app_processes).length:'—',gib(n.app_summed_rss_bytes),num(n.app_cpu_cores,3)]));
+ const step=d.training?.step,box=byId('step');box.replaceChildren();
+ byId('step-note').textContent=step?'Last committed update at '+when(step.at)+' · '+(d.training?.state?.phase||'Phase unavailable'):d.training?.error||'No update had been recorded at this time.';
+ if(step){for(const [label,val] of [['Step',step.step],['Samples',step.images??step.batch_images],['Samples/s',step.images_s],['Loss',step.loss??step.train_loss],['Step time (s)',step.step_s],['Sync wait (s)',step.sync_wait_s]]){const cell=document.createElement('div'),l=document.createElement('small'),v=document.createElement('b');l.textContent=label;v.textContent=num(val,4);cell.append(l,v);box.append(cell)}}
+ const ranks=d.training?.ranks||[];byId('rank-box').hidden=!ranks.length;tdRows('ranks',ranks.map(r=>[r.rank,r.samples,gib(r.tensor_bytes),gib(r.driver_bytes),fmt(r.loader_wait_s,3,' s'),fmt(r.wait_s,3,' s'),[r.mps_forward_s,r.mps_backward_s].map(v=>fmt(v,3,' s')).join(' / ')]));
+ byId('event-box').hidden=!d.events.length;const events=byId('events');events.replaceChildren();for(const e of d.events){const li=document.createElement('li');li.textContent=[when(e.t),e.name,e.message].filter(Boolean).join(' · ');events.append(li)}
+ byId('raw').textContent=JSON.stringify({sampled_at:d.sampled_at,nodes:d.nodes,summary:d.summary,training:d.training},null,2);
+ draw();
+}
+async function refresh(){
+ clearTimeout(timer);const id=++sequence,endpoint=new URL('./api/resources',location.href);
+ if(mode==='replay'&&desired!==null)endpoint.searchParams.set('at',String(desired));
+ try{const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error('Resource archive returned HTTP '+r.status);const d=await r.json();if(id!==sequence)return;render(d)}
+ catch(e){if(id===sequence)byId('status').textContent=e.message}
+ if(id===sequence&&mode==='live'&&!terminal(latest?.run_phase))timer=setTimeout(refresh,4000);
+}
+window.addEventListener('resize',draw);refresh();
+</script></body></html>

@@ -1,0 +1,23 @@
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Local datasets, trained weights and experiment artifacts
+/results/
+/run-archive/
+/datasets/
+/data/
+*.pt
+*.pth
+*.safetensors
+
+# Machine-local configuration and credentials
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Managed training preparation and local monitoring history
+.lulouchi/

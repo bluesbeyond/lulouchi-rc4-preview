@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lulouchi · Resource monitor</title>
+<style>
+:root {
+  --ink:#172727;
+  --muted:#566c69;
+  --subtle:#667a75;
+  --edge:#d6e1da;
+  --canvas:#f1f4ef;
+  --paper:#fff;
+  --green:#006958;
+  --mint:#d9f2e7;
+  --orange:#aa4f0c;
+  --blue:#4164ac;
+  --shadow:0 1px 3px #173a2a0a;
+  font-family:Inter,"PingFang SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--canvas);
+  font-synthesis:none;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  font-size:14px;
+  line-height:1.5;
+}
+button,select {
+  font:inherit;
+  color:inherit;
+}
+button,select,a {
+  touch-action:manipulation;
+}
+:focus-visible {
+  outline:3px solid #168b77;
+  outline-offset:3px;
+}
+button {
+  cursor:pointer;
+}
+header {
+  background:#142e2a;
+  color:#f3fcf5;
+}
+.head-inner,main {
+  max-width:1500px;
+  margin:auto;
+}
+.head-inner {
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 clamp(16px,4vw,62px);
+  gap:16px;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  letter-spacing:-.055em;
+  font-size:21px;
+  font-weight:740;
+}
+.brand svg {
+  width:25px;
+  height:25px;
+  color:#8cdbb5;
+}
+.head-info {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#c9dfd3;
+  font-size:12px;
+}
+.dot {
+  display:inline-block;
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#98a6a0;
+}
+.dot.ok {
+  background:#319f72;
+}
+.dot.warn {
+  background:#d08a32;
+}
+.head-info .dot.ok {
+  background:#7ee8af;
+}
+.stamp,.number,.legend,b,.net,.card-value {
+  font-variant-numeric:tabular-nums;
+}
+.stamp {
+  font-family:"SFMono-Regular",Consolas,monospace;
+}
+.head-info .stamp {
+  margin-left:5px;
+}
+main {
+  padding:26px clamp(16px,4vw,62px) 36px;
+}
+.intro {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:18px;
+  margin-bottom:16px;
+}
+h1,h2,h3,p {
+  margin:0;
+}
+h1 {
+  font-size:clamp(27px,3.3vw,42px);
+  line-height:1.15;
+  letter-spacing:-.045em;
+  font-weight:690;
+}
+h2 {
+  font-size:19px;
+  letter-spacing:-.035em;
+}
+h3 {
+  font-size:15px;
+}
+.intro p {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:6px;
+}
+.refresh {
+  border:1px solid #bccdc3;
+  border-radius:8px;
+  background:#fff;
+  padding:7px 12px;
+  white-space:nowrap;
+}
+.refresh:disabled {
+  opacity:.6;
+}
+.alert {
+  border:1px solid #e9c78f;
+  background:#fff7e4;
+  color:#73470c;
+  padding:9px 13px;
+  border-radius:8px;
+  margin:0 0 14px;
+  overflow-wrap:anywhere;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.kpi,.panel {
+  background:var(--paper);
+  border:1px solid var(--edge);
+  border-radius:13px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.kpi {
+  padding:16px 18px;
+  min-height:126px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.kpi.primary {
+  background:#173c33;
+  color:#f2fff5;
+  border-color:#173c33;
+}
+.card-label {
+  font-weight:600;
+  font-size:13px;
+}
+.card-value {
+  display:flex;
+  gap:6px;
+  align-items:baseline;
+  font-size:clamp(26px,3vw,39px);
+  line-height:1.15;
+  font-weight:650;
+  letter-spacing:-.055em;
+}
+.unit {
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:normal;
+}
+.card-note {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:auto;
+  overflow-wrap:anywhere;
+}
+.primary .card-note {
+  color:#c1dacb;
+}
+.columns {
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);
+  gap:16px;
+  align-items:start;
+}
+.stack {
+  min-width:0;
+  display:grid;
+  gap:16px;
+}
+.panel {
+  padding:18px 20px;
+}
+.toolbar,.titlebar {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.sub {
+  color:var(--muted);
+  font-size:12px;
+}
+.segments {
+  display:flex;
+  gap:2px;
+  background:#eff3ee;
+  border-radius:8px;
+  padding:3px;
+}
+.segments button {
+  background:transparent;
+  border:0;
+  border-radius:6px;
+  font-size:12px;
+  color:var(--muted);
+  padding:4px 8px;
+}
+.segments button[aria-pressed=true] {
+  background:white;
+  color:var(--ink);
+  box-shadow:0 1px 3px #173a2a26;
+  font-weight:650;
+}
+.chart-controls {
+  display:flex;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:13px;
+}
+.scope {
+  border:1px solid var(--edge);
+  background:white;
+  border-radius:7px;
+  padding:5px 25px 5px 8px;
+  max-width:min(100%,200px);
+}
+.legend {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--muted);
+}
+.legend span {
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.sw {
+  width:14px;
+  height:3px;
+  border-radius:2px;
+  display:inline-block;
+}
+.chart-area {
+  margin:11px 0 0;
+}
+.plot-title {
+  font-size:13px;
+  font-weight:650;
+}
+.plotline {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+}
+.plot {
+  position:relative;
+  height:123px;
+  margin:2px 0 9px;
+}
+.plot svg {
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.empty-plot {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-content:center;
+  color:var(--muted);
+  font-size:12px;
+  background:transparent;
+  pointer-events:none;
+}
+.tooltip {
+  pointer-events:none;
+  position:absolute;
+  z-index:2;
+  background:#213e35;
+  color:white;
+  border-radius:6px;
+  font-size:11px;
+  padding:4px 7px;
+  white-space:pre-line;
+  box-shadow:0 2px 7px #0002;
+  max-width:85%;
+}
+.chart-foot {
+  border-top:1px solid var(--edge);
+  padding-top:9px;
+  color:var(--muted);
+  font-size:12px;
+}
+.node-list {
+  display:grid;
+  gap:8px;
+  margin-top:12px;
+}
+.node {
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(140px,1.15fr) minmax(100px,.8fr) minmax(85px,.65fr);
+  gap:14px;
+  align-items:center;
+  text-align:left;
+  border:1px solid var(--edge);
+  border-radius:9px;
+  background:white;
+  padding:10px 12px;
+}
+.node:hover {
+  border-color:#8caf9b;
+}
+.node[aria-pressed=true] {
+  border-color:#428774;
+  background:#f0f8f2;
+  box-shadow:inset 3px 0 #277d61;
+}
+.node-name {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:14px;
+  font-weight:650;
+  overflow-wrap:anywhere;
+}
+.tiny {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.meter {
+  height:4px;
+  background:#e2e8e3;
+  border-radius:3px;
+  margin:5px 0 0;
+  overflow:hidden;
+}
+.meter i {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+}
+.node-metric {
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.focus-header {
+  margin:10px 0 12px;
+}
+.focus-header h3 {
+  font-size:22px;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+}
+.status-tag {
+  border:1px solid var(--edge);
+  border-radius:20px;
+  padding:2px 8px;
+  font-size:11px;
+  white-space:nowrap;
+  color:var(--muted);
+}
+.status-tag.live {
+  background:var(--mint);
+  color:#065f47;
+  border-color:#bce0ca;
+}
+.details {
+  margin:0;
+}
+.details div {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  border-top:1px solid #edf1ed;
+  padding:6px 0;
+  font-size:12px;
+}
+.details dt {
+  color:var(--muted);
+  flex:0 0 auto;
+}
+.details dd {
+  margin:0;
+  text-align:right;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.group {
+  margin-top:14px;
+  margin-bottom:5px;
+}
+.events {
+  list-style:none;
+  padding:0;
+  margin:9px 0 0;
+}
+.events li {
+  display:grid;
+  grid-template-columns:53px 1fr;
+  gap:10px;
+  padding:7px 0;
+  border-top:1px solid #edf1ed;
+  overflow-wrap:anywhere;
+  font-size:12px;
+}
+.events time {
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.placeholder {
+  padding:10px 0;
+  color:var(--muted);
+  font-size:13px;
+}
+.error-text {
+  color:var(--orange);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+.actionlink {
+  border:0;
+  background:none;
+  padding:4px;
+  color:var(--green);
+  font-size:12px;
+  font-weight:600;
+}
+.visually-hidden {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}
+[hidden] {
+  display:none!important;
+}
+@media(max-width:880px) {
+  .columns {
+    grid-template-columns:minmax(0,1.45fr) minmax(245px,1fr);
+  }
+  .panel {
+    padding:15px;
+  }
+  .node {
+    grid-template-columns:1fr 1fr;
+    gap:6px 10px;
+  }
+  .node>div:first-child {
+    grid-column:1/-1;
+  }
+  .cards {
+    gap:8px;
+  }
+  .kpi {
+    padding:13px;
+    min-height:112px;
+  }
+}
+@media(max-width:680px) {
+  header .head-inner {
+    min-height:52px;
+  }
+  .head-info {
+    font-size:11px;
+  }
+  .head-info .stamp {
+    margin-left:0;
+  }
+  .columns {
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+  }
+  .stack {
+    width:100%;
+    gap:13px;
+  }
+  .cards {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    margin-bottom:13px;
+  }
+  .kpi {
+    min-height:100px;
+  }
+  .card-value {
+    font-size:27px;
+  }
+  .intro {
+    align-items:center;
+  }
+  .toolbar h2 {
+    font-size:18px;
+  }
+  .chart-controls {
+    flex-wrap:wrap;
+  }
+  .scope {
+    max-width:100%;
+  }
+  main {
+    padding-top:20px;
+  }
+  .node {
+    grid-template-columns:minmax(90px,1fr) minmax(62px,.65fr) minmax(66px,.6fr);
+  }
+  .node>div:first-child {
+    grid-column:auto;
+  }
+  .panel {
+    padding:13px;
+  }
+  .legend {
+    font-size:11px;
+  }
+}
+
+.instrument-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:13px }
+.instrument { padding:10px 12px; background:#f5f8f4; border-left:3px solid var(--green); border-radius:6px; min-width:0 }
+.instrument strong,.instrument small {display:block; overflow-wrap:anywhere}
+.instrument strong {font-variant-numeric:tabular-nums; font-size:19px; color:var(--ink); margin:2px 0}
+.instrument small {color:var(--muted); font-size:11px}
+.instrument:nth-child(1) {border-left-color:var(--blue)}
+.instrument:nth-child(3) {border-left-color:#9971b0}
+.instrument:nth-child(4) {border-left-color:var(--orange)}
+@media(min-width:1150px){.instrument-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.probe-panel { margin-bottom:14px }
+.probe-table { overflow-x:auto }
+.probe-table table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums }
+.probe-table th,.probe-table td { padding:7px 10px; text-align:left; white-space:nowrap; border-bottom:1px solid var(--edge) }
+</style>
+</head>
+<body>
+<header><div class="head-inner"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="m3 6 11-4 11 4-11 4z"/><path d="m3 12 11 4 11-4m-22 6 11 4 11-4"/></g></svg>Lulouchi</div><div class="head-info"><i id="live-dot" class="dot"></i><span id="live-state">Connecting</span><time class="stamp" id="updated"></time></div></div></header>
+<main>
+<div class="intro"><div><h1>Resource pool</h1><p id="cadence">Waiting for the first resource snapshot</p></div><button type="button" id="refresh" class="refresh">Refresh now</button></div>
+<p id="alert" class="alert" role="status" hidden></p>
+<section class="cards" aria-label="Resource overview">
+<article class="kpi primary"><div class="card-label">Unified memory</div><div class="card-value"><span id="mem-value">—</span><span class="unit">GiB</span></div><p id="mem-note" class="card-note">Online nodes combined</p></article>
+<article class="kpi"><div class="card-label">Estimated available</div><div class="card-value"><span id="avail-value">—</span><span class="unit">GiB</span></div><p id="avail-note" class="card-note">Waiting for a memory sample</p></article>
+<article class="kpi"><div class="card-label">GPU utilization</div><div class="card-value"><span id="gpu-value">—</span><span class="unit">%</span></div><p id="gpu-note" class="card-note">Waiting for a GPU sample</p></article>
+<article class="kpi"><div class="card-label">Online nodes</div><div class="card-value"><span id="online-value">—</span><span class="unit" id="enrolled">nodes</span></div><p id="online-note" class="card-note">Waiting for node status</p></article>
+</section>
+<section id="probe-panel" class="panel probe-panel" hidden>
+<div class="titlebar"><h2>Workload probe</h2><span class="sub" id="probe-status"></span></div>
+<p id="probe-recommendation" class="sub"></p>
+<div class="probe-table" id="probe-table" hidden><table><thead><tr><th>Shards by node</th><th>Microbatches by node</th><th>Timed updates</th><th>Samples/s</th><th>Coordinator wait (s/step)</th></tr></thead><tbody id="probe-candidates"></tbody></table></div>
+</section>
+<div class="columns">
+<div class="stack">
+<section class="panel"><div class="toolbar"><h2>Resource history</h2><div class="segments" aria-label="Time range"><button type="button" data-minutes="1" aria-pressed="false">1 min</button><button type="button" data-minutes="5" aria-pressed="false">5 min</button><button type="button" data-minutes="15" aria-pressed="true">15 min</button></div></div>
+<div class="chart-controls"><label><span class="visually-hidden">Choose a node to chart</span><select id="scope" class="scope"><option value="">All nodes</option></select></label><div id="range" class="sub stamp">—</div></div>
+<div class="instrument-grid" id="instruments" aria-label="Current hardware sample"></div>
+<div class="chart-area"><div class="plotline"><span class="plot-title">Compute utilization</span><div class="legend"><span><i class="sw" style="background:var(--green)"></i>GPU</span><span><i class="sw" style="background:var(--blue)"></i>CPU</span></div></div><div id="compute-plot" class="plot"></div>
+<div class="plotline"><span class="plot-title">Unified memory</span><div class="legend"><span><i class="sw" style="background:var(--orange)"></i>Estimated use</span><span><i class="sw" style="background:#79928a"></i>Physical capacity</span></div></div><div id="memory-plot" class="plot"></div>
+<div class="plotline"><span class="plot-title">Component power · W</span><div class="legend"><span><i class="sw" style="background:#4164ac"></i>CPU</span><span><i class="sw" style="background:#006958"></i>GPU</span><span><i class="sw" style="background:#9363aa"></i>ANE</span></div></div><div id="power-plot" class="plot"></div>
+<div class="plotline"><span class="plot-title">Highest sensor temperature · °C</span><div class="legend"><span><i class="sw" style="background:#d27533"></i>CPU</span><span><i class="sw" style="background:#006958"></i>GPU</span></div></div><div id="temperature-plot" class="plot"></div><p id="temperature-coverage" class="sub"></p></div>
+<p class="chart-foot" id="chart-note">Waiting for a sample</p></section>
+<section class="panel"><div class="titlebar"><h2>Nodes</h2><span class="sub" id="node-count"></span></div><div id="node-list" class="node-list"><p class="placeholder">Waiting for the node list</p></div></section>
+</div>
+<aside class="stack"><section class="panel" aria-label="Selected node details"><div class="titlebar"><h2>Node details</h2><span id="detail-status" class="status-tag">Waiting for a sample</span></div><div id="detail"><p class="placeholder">Waiting for the node list</p></div></section>
+<section class="panel"><div class="titlebar"><h2>Connection events</h2><span class="sub">Recent records</span></div><ul id="events" class="events"></ul></section></aside>
+<section id="allocation-panel" hidden><h2>Resource discovery and training allocation</h2><p id="discovery-status"></p><p>Workers selected here can join the next job when online and ready. Clearing a selection keeps resource monitoring active.</p><div id="allocation-workers"></div><span id="allocation-status" aria-live="polite"></span></section>
+</div></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+const GiB = 2 ** 30;
+const known = value => value !== null && value !== undefined && value !== '';
+const fmt = (n, digits = 1) => finite(n) ? n.toLocaleString('en-US',{maximumFractionDigits:digits}) : '—';
+const size = n => finite(n) ? fmt(n / GiB) + ' GiB' : '—';
+const pct = n => finite(n) ? fmt(n) + '%' : '—';
+const rate = n => finite(n) ? (n >= 1e9 ? fmt(n/1e9,2) + ' Gbit/s' : fmt(n/1e6,2) + ' Mbit/s') : '—';
+const clock = (t, seconds = false) => finite(t) ? new Date(t*1000).toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',...(seconds ? {second:'2-digit'} : {})}) : '—';
+const when = t => finite(t) ? new Date(t*1000).toLocaleString('en-US',{hour12:false}) : '—';
+const tag = (name, text, cls) => { const el=document.createElement(name); if (known(text)) el.textContent=text; if(cls) el.className=cls; return el; };
+const field = (id,text) => { $(id).textContent=text; };
+const getNames = n => [n.name,n.host,n.id].find(known) || 'Unnamed node';
+let snapshot=null, focus=null, chartScope='', minutes=15, loading=false, requestError='', refreshTimer;
+function selected(){return snapshot?.nodes?.find(n=>String(n.id)===focus)}
+function listValue(n){return finite(n) ? fmt(n,0) : '—'}
+function reporting(reported,online){return listValue(reported)+'/'+listValue(online)+' reporting nodes'}
+const watts = n => !finite(n)?'No sample':n>0&&n<0.01?fmt(n*1000,2)+' mW':fmt(n,2)+' W';
+const degrees = n => finite(n)?fmt(n,1)+' °C':'No sample';
+const heat = v => ({nominal:'Nominal',fair:'Fair',serious:'Serious',critical:'Critical'})[v] || 'Unknown';
+function renderInstruments(){
+  const pool=snapshot.summary;
+  const node=chartScope?selected():null;
+  const source=node||pool;
+  const area=$('instruments');
+  area.replaceChildren();
+  function panel(label,value,note){
+    const el=tag('div',null,'instrument');
+    el.append(tag('span',label),tag('strong',value),tag('small',note));area.append(el);
+  }
+  for(const component of ['cpu','gpu','ane']){
+    const key=component+'_watts';
+    const available=!node||node.online;
+    const val=available?source[key]:null;
+    const label=component.toUpperCase();
+    const coverage=node?(finite(val)?'powermetrics · '+fmt(node.power_window_s,1)+' s window':'No recent power sample'):reporting(pool[key+'_reporting'],pool.online)+' · Sum for reporting nodes';
+    const activity=component==='ane'?'Utilization unavailable':'utilization '+pct(available?source[component+'_pct']:null);
+    panel(label+' Power',watts(val),activity+' · '+coverage);
+  }
+  const readout=['cpu_temp_c','gpu_temp_c'].filter(k=>(!node||node.online)&&finite(source[k])).sort((a,b)=>source[b]-source[a])[0];
+  const kind=readout?.startsWith('cpu')?'CPU':'GPU';
+  const hottest=readout?(node?getNames(node):source[readout+'_node'])+' · '+kind:'No temperature sample';
+  const extra=node?'Thermal pressure '+heat(node.online?node.thermal_pressure:null):reporting(pool.temp_reporting,pool.online);
+  panel('Hottest node or sensor',degrees(readout?source[readout]:null),hottest+' · '+extra);
+}
+function summaryView(){
+  const s=snapshot.summary;
+  field('mem-value',finite(s.memory_total) ? fmt(s.memory_total/GiB) : '—');
+  field('mem-note',listValue(s.online)+' online nodes · Total physical capacity');
+  field('avail-value',s.memory_reporting>0 && finite(s.memory_available) ? fmt(s.memory_available/GiB) : '—');
+  field('avail-note','free + inactive · '+reporting(s.memory_reporting,s.online));
+  field('gpu-value',s.gpu_reporting>0 ? fmt(s.gpu_pct) : '—');
+  field('gpu-note',listValue(s.gpu_cores)+' GPU cores · '+reporting(s.gpu_reporting,s.online));
+  field('online-value',listValue(s.online));field('enrolled','/ '+listValue(s.configured)+' nodes');
+  field('online-note',listValue(s.cpu_cores)+' CPU cores · utilization '+(s.cpu_reporting>0?pct(s.cpu_pct):'—'));
+}
+function meter(label,value,color){
+  const wrap=tag('div',null,'node-metric');wrap.append(tag('span',label));
+  const track=tag('div',null,'meter'),bar=tag('i');
+  bar.style.width=(finite(value)?Math.max(0,Math.min(100,value)):0)+'%';bar.style.background=color;
+  track.append(bar);wrap.append(track);return wrap;
+}
+function renderNodes(){
+  const nodes=snapshot.nodes;
+  if(!selected()) focus=nodes.length?String((nodes.find(n=>n.online)||nodes[0]).id):null;
+  if(chartScope && !nodes.some(n=>String(n.id)===chartScope))chartScope='';
+  const select=$('scope');
+  const expected=[['','All nodes'],...nodes.map(n=>[String(n.id),getNames(n)])];
+  if(!Array.from(select.options).every((o,i)=>expected[i] && o.value===expected[i][0] && o.textContent===expected[i][1]) || select.options.length!==expected.length){
+    select.replaceChildren(...expected.map(([id,label])=>{const o=tag('option',label);o.value=id;return o;}));
+  }
+  select.value=chartScope;
+  field('node-count',listValue(nodes.length)+' registered nodes');
+  const list=$('node-list'), wasFocused=list.contains(document.activeElement)?document.activeElement.dataset.node:undefined;
+  list.replaceChildren();
+  for(const n of nodes){
+    const id=String(n.id);
+    const b=tag('button',null,'node');b.type='button';b.dataset.node=id;b.setAttribute('aria-pressed',String(id===focus));
+    const identity=tag('div');const name=tag('div',null,'node-name');
+    name.append(tag('i',null,'dot '+(n.online?'ok':'')),tag('span',getNames(n)));
+    identity.append(name,tag('span',(n.online?'Online':'Offline')+' · '+(n.chip||n.host||'Unknown chip'),'tiny'));
+    const used=(n.online && finite(n.memory_total) && n.memory_total>0 && finite(n.memory_available))?100*(1-n.memory_available/n.memory_total):null;
+    b.append(identity,meter('Memory '+pct(used),used,'var(--orange)'),meter('GPU '+(n.online?pct(n.gpu_pct):'—'),n.online?n.gpu_pct:null,'var(--green)'));
+    b.addEventListener('click',()=>{focus=id;chartScope=id;renderNodes();drawCharts();renderDetail();});
+    list.append(b);
+    if(id===wasFocused)b.focus({preventScroll:true});
+  }
+  if(!nodes.length)list.append(tag('p','No nodes registered','placeholder'));
+}
+function detailGroup(title,rows){
+  const group=document.createDocumentFragment();group.append(tag('h3',title,'group'));
+  const dl=tag('dl',null,'details');
+  for(const [key,value] of rows){const row=tag('div');row.append(tag('dt',key),tag('dd',known(value)?value:'—'));dl.append(row);}
+  group.append(dl);return group;
+}
+function sensorValue(node,component){
+  if(!node.online)return 'No sample';
+  const raw=node[component+'_temp_low_raw_c'];
+  return finite(raw)?'No reliable reading · Raw '+degrees(raw):degrees(node[component+'_temp_c']);
+}
+function renderDetail(){
+  const n=selected(), root=$('detail'), status=$('detail-status');
+  root.replaceChildren();status.className='status-tag'+(n?.online?' live':'');
+  status.textContent=n?(n.online?'Online':'Offline'):'Waiting for a node';
+  if(!n){root.append(tag('p','No nodes registered','placeholder'));return;}
+  const head=tag('div',null,'focus-header');head.append(tag('h3',getNames(n)),tag('p',n.chip||'Chip information unavailable','sub'));root.append(head);
+  if(n.error)root.append(tag('p',n.error,'error-text'));
+  if(n.mps_error)root.append(tag('p','MPS · '+n.mps_error,'error-text'));
+  if(!n.online)root.append(tag('p','No current sample · Last seen '+when(n.last_seen),'sub'));
+  const live = v => n.online?v:null;
+  root.append(detailGroup('Memory and compute',[
+    ['Unified memory',size(n.memory_total)],['Estimated available',size(live(n.memory_available))],
+    ['Metal recommended working set',size(n.working_set)],['GPU driver memory in use',size(live(n.gpu_memory))],
+    ['GPU utilization / cores',pct(live(n.gpu_pct))+' / '+listValue(n.gpu_cores)],
+    ['CPU utilization / cores',pct(live(n.cpu_pct))+' / '+listValue(n.cpu_cores)]]));
+  const addresses=Array.isArray(n.addresses)?[...new Set(n.addresses.filter(known).map(String))].join(' · '):'';
+  root.append(detailGroup('Temperature and power',[
+    ['CPU sensor peak',sensorValue(n,'cpu')],['CPU sensor',n.cpu_temp_sensor],
+    ['GPU sensor peak',sensorValue(n,'gpu')],['GPU sensor',n.gpu_temp_sensor],
+    ['Thermal pressure',heat(live(n.thermal_pressure))],
+    ['CPU / GPU / ANE',[n.cpu_watts,n.gpu_watts,n.ane_watts].map(v=>watts(live(v))).join(' / ')],
+    ['Power source',live(n.power_source)],['Power sample time',when(live(n.power_sample_at))],
+    ['Power sample window',finite(live(n.power_window_s))?fmt(n.power_window_s,2)+' s':'—']]));
+  root.append(detailGroup('Connection and environment',[
+    ['Host',n.host],['Address',addresses],['Interface',n.iface],['Receive / send',rate(live(n.rx_bps))+' / '+rate(live(n.tx_bps))],
+    ['Role',({local:'Local',controller:'Coordinator',worker:'Worker',remote:'Remote node'})[n.role] || n.role],
+    ['MPS',n.mps_ready===true?'Ready':n.mps_ready===false?'Not ready':'Awaiting probe'],
+    ['Neural Engine',(n.ane_present===true?'Hardware detected':'Unknown')+' · Utilization unavailable'],
+    ['PyTorch / macOS',(n.torch_version||'—')+' / '+(n.os_version||'—')],['Last seen',when(n.last_seen)]]));
+}
+function renderEvents(){
+  const events=(snapshot.events||[]).slice().sort((a,b)=>b.t-a.t).slice(0,8);
+  const list=$('events');list.replaceChildren();
+  for(const e of events){
+    const item=tag('li'),content=tag('span'),time=tag('time',clock(e.t,true));
+    time.title=when(e.t);content.append(tag('b',e.name?e.name+' · ':''),document.createTextNode(String(e.message||'')));item.append(time,content);list.append(item);
+  }
+  if(!events.length)list.append(tag('li','No connection events','placeholder'));
+}
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(name,attrs)=>{const el=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;};
+const series={
+  compute:[{key:'gpu',label:'GPU',color:'#006958'},{key:'cpu',label:'CPU',color:'#4164ac'}],
+  power:[{key:'cpu_watts',label:'CPU',color:'#4164ac'},{key:'gpu_watts',label:'GPU',color:'#006958'},{key:'ane_watts',label:'ANE',color:'#9363aa'}],
+  temperature:[{key:'cpu_temp_c',label:'CPU',color:'#d27533'},{key:'gpu_temp_c',label:'GPU',color:'#006958'}],
+  memory:[{key:'total',label:'Physical capacity',color:'#79928a',dash:'4 4'},{key:'used',label:'Estimated use',color:'#aa4f0c'}]
+};
+function getPoints(endTime){
+  const rows=Array.isArray(snapshot.history)?snapshot.history:[];
+  return rows.filter(r=>finite(r.t) && r.t<=endTime && r.t>=endTime-minutes*60).sort((a,b)=>a.t-b.t).map(r=>{
+    const item=chartScope?(r.nodes && Object.hasOwn(r.nodes,chartScope)?r.nodes[chartScope]:null):r.summary;
+    if(!item || (chartScope && !item.online))return {t:r.t};
+    const total=finite(item.memory_total)?item.memory_total/GiB:null;
+    const complete=chartScope || (item.online>0 && item.memory_reporting===item.online);
+    const used=complete && finite(item.memory_available) && total!==null?total-item.memory_available/GiB:null;
+    return {...item,t:r.t,cpu:(chartScope || item.cpu_reporting>0)?item.cpu_pct:null,
+      gpu:(chartScope || item.gpu_reporting>0)?item.gpu_pct:null,total,used};
+  });
+}
+function drawPlot(root,points,lines,mode,start,end){
+  const w=Math.max(180,root.clientWidth||480), h=123, l=43,r=9, top=10,bottom=20;
+  const plotWidth=w-l-r,plotHeight=h-top-bottom,unit=({compute:'%',memory:' GiB',power:' W',temperature:' °C'})[mode];
+  let max=mode==='compute'?100:0, any=false;
+  for(const point of points)for(const line of lines)if(finite(point[line.key])){
+    any=true;if(mode!=='compute')max=Math.max(max,point[line.key]);
+  }
+  if(max<=0)max=1;
+  const x=t=>l+(t-start)/Math.max(1,end-start)*plotWidth, y=n=>top+plotHeight*(1-Math.max(0,Math.min(max,n))/max);
+  const svg=svgEl('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':({compute:'CPU and GPU utilization',memory:'Physical capacity and estimated memory use',power:'Component power on reporting nodes',temperature:'Highest CPU and GPU temperature on reporting nodes'})[mode]+'Trend'+unit});
+  const addText=(x,y,txt,anchor='start')=>{const t=svgEl('text',{x,y,fill:'#61776c','font-size':10,'text-anchor':anchor});t.textContent=txt;svg.append(t);};
+  for(const ratio of [0,.5,1]){
+    const v=max*ratio,pos=y(v);
+    svg.append(svgEl('line',{x1:l,x2:w-r,y1:pos,y2:pos,stroke:'#e4ebe5','stroke-width':1}));
+    addText(l-5,pos+3,fmt(v,mode==='compute'?0:1)+(mode==='compute'?'%':''),'end');
+  }
+  const seconds=end-start<120;
+  addText(l,h-3,clock(start,seconds));addText(w-r,h-3,clock(end,seconds),'end');
+  const gap=Math.max(1,snapshot.interval||5)*2.2;
+  for(const line of lines){
+    let group=[];
+    function flush(){
+      if(group.length===1)svg.append(svgEl('circle',{cx:x(group[0].t),cy:y(group[0][line.key]),r:2.3,fill:line.color}));
+      if(group.length>1){
+        let path='M'+x(group[0].t)+','+y(group[0][line.key]);
+        for(let i=1;i<group.length;i++){
+          const pt=group[i];
+          if(line.key==='total')path+=' H'+x(pt.t)+' V'+y(pt[line.key]);
+          else path+=' L'+x(pt.t)+','+y(pt[line.key]);
+        }
+        const attrs={d:path,fill:'none',stroke:line.color,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'};
+        if(line.dash)attrs['stroke-dasharray']=line.dash;
+        svg.append(svgEl('path',attrs));
+      }
+      group=[];
+    }
+    for(const p of points){
+      if(!finite(p[line.key])){flush();continue;}
+      const prev=group[group.length-1];
+      if(prev && (p.t-prev.t>gap || p[line.key+'_reporting']!==prev[line.key+'_reporting']))flush();
+      group.push(p);
+    }
+    flush();
+  }
+  root.replaceChildren(svg);
+  if(!any){root.append(tag('div',mode==='power'?'No usable power samples in this window':mode==='temperature'?'No temperature samples in this window':'No usable samples in this window','empty-plot'));return;}
+  const tip=tag('div',null,'tooltip');tip.hidden=true;root.append(tip);
+  const guide=svgEl('line',{y1:top,y2:h-bottom,stroke:'#749386','stroke-dasharray':'3 3',visibility:'hidden'});svg.append(guide);
+  svg.addEventListener('pointermove',event=>{
+    const bounds=svg.getBoundingClientRect(),xp=(event.clientX-bounds.left)*w/bounds.width;
+    const time=start+Math.max(0,Math.min(1,(xp-l)/plotWidth))*(end-start);
+    let near=null;
+    for(const p of points)if(!near || Math.abs(p.t-time)<Math.abs(near.t-time))near=p;
+    if(!near || Math.abs(near.t-time)>gap || !lines.some(line=>finite(near[line.key]))){tip.hidden=true;guide.setAttribute('visibility','hidden');return;}
+    guide.setAttribute('x1',x(near.t));guide.setAttribute('x2',x(near.t));guide.setAttribute('visibility','visible');
+    tip.textContent=[clock(near.t,true),...lines.map(line=>line.label+' '+(finite(near[line.key])?(mode==='power'?watts(near[line.key]):fmt(near[line.key])+unit):'—'))].join('\n');
+    tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(near.t)+8))+'px';tip.style.top='2px';
+  });
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true;guide.setAttribute('visibility','hidden');});
+}
+function drawCharts(){
+  if(!snapshot)return;
+  const end=snapshot.sampled_at, points=getPoints(end),period=snapshot.interval||5;
+  const start=points.length?Math.max(end-minutes*60,Math.min(end-period,points[0].t)):end-minutes*60;
+  field('range',clock(start,true)+' — '+clock(end,true));
+  renderInstruments();
+  const s=snapshot.summary,nTemp=chartScope?selected():null;
+  field('temperature-coverage',nTemp?'AppleSMC · CPU '+sensorValue(nTemp,'cpu')+' / GPU '+sensorValue(nTemp,'gpu'):
+    'AppleSMC temperature · CPU '+reporting(s.cpu_temp_c_reporting,s.online)+' · GPU '+reporting(s.gpu_temp_c_reporting,s.online));
+  drawPlot($('power-plot'),points,series.power,'power',start,end);
+  drawPlot($('temperature-plot'),points,series.temperature,'temperature',start,end);
+  drawPlot($('compute-plot'),points,series.compute,'compute',start,end);
+  drawPlot($('memory-plot'),points,series.memory,'memory',start,end);
+  const n=chartScope?snapshot.nodes.find(n=>String(n.id)===chartScope):null;
+  const coverage=chartScope?(n?.online?'Single-node load':'The node is offline'):'GPU '+reporting(snapshot.summary.gpu_reporting,snapshot.summary.online)+' · CPU '+reporting(snapshot.summary.cpu_reporting,snapshot.summary.online);
+  field('chart-note',coverage+' · '+points.length+' sample timestamps · Gaps indicate missing samples');
+}
+function showStatus(){
+  const err=[requestError,snapshot?.error].filter(Boolean).join(' · ');
+  const stale=snapshot && Date.now()/1000-snapshot.sampled_at>Math.max(15,(snapshot.interval||5)*3);
+  field('live-state',err?'Sampling error':stale?'Stale snapshot':snapshot?'Monitor online':'Connecting');
+  $('live-dot').className='dot '+(err||stale?'warn':snapshot?'ok':'');
+  field('updated',snapshot?clock(snapshot.sampled_at,true):'');
+  $('updated').title=snapshot?when(snapshot.sampled_at):'';
+  $('alert').hidden=!err&&!stale;
+  field('alert',err || (stale?'Showing the last snapshot while waiting for an update.':''));
+  field('cadence',snapshot?'Every '+fmt(snapshot.interval||5,0)+' s · Updated '+when(snapshot.sampled_at):'Waiting for the first resource snapshot');
+}
+let allocationKey, savingAllocation=false;
+async function renderProbe(signal){
+  const panel=$('probe-panel'), statuses={pending:'Waiting for the probe',starting:'Preflight in progress',running:'Measuring',complete:'Measurement complete',failed:'Measurement interrupted',stale:'The pool configuration changed. Run the probe again.'};
+  try{
+    const response=await fetch('/api/probe',{cache:'no-store',signal});
+    const data=response.ok?await response.json():null;
+    panel.hidden=!data;if(!data)return;
+    field('probe-status',[statuses[data.phase],data.updated_at?when(data.updated_at):null].filter(Boolean).join(' · '));
+    const order=data.recommendation||data.candidates[0];
+    const ranks=order?.shards.map((_,index)=>index?'Worker '+index:'Coordinator').join(' / ');
+    const selected=data.recommendation;
+    field('probe-recommendation',selected
+      ? 'Recommended shards '+selected.shards.join(' / ')+' · Microbatch '+selected.microbatches.join(' / ')+' · '+ranks
+      : ranks?'Node order: '+ranks:'');
+    $('probe-table').hidden=!data.candidates.length;
+    $('probe-candidates').replaceChildren(...data.candidates.map(row=>{
+      const record=tag('tr');
+      record.append(...[row.shards.join(' / '),row.microbatches.join(' / '),listValue(row.replicates),fmt(row.images_s,3),fmt(row.root_wait_s,3)].map(value=>tag('td',value)));
+      return record;
+    }));
+  }catch{panel.hidden=true}
+}
+async function allocations(){
+  if(savingAllocation)return;
+  const panel=document.getElementById('allocation-panel'),target=document.getElementById('allocation-workers'),status=document.getElementById('allocation-status');
+  try{
+    const r=await fetch('/api/allocation',{cache:'no-store'});if(!r.ok)return;
+    const a=await r.json();
+    if(savingAllocation)return;
+    panel.hidden=!a.editable&&!a.discovery;if(panel.hidden)return;
+    const d=a.discovery;
+    document.getElementById('discovery-status').textContent=d
+      ? 'Auto discovery · '+(d.interface||'Waiting for discovery')+(d.scanned_at?' · Last scan '+clock(d.scanned_at,true):'')+(d.error?' · '+d.error:'')
+      : 'Nodes are registered in the current configuration.';
+    const key=JSON.stringify(a.workers.map(n=>[n.name,n.source,n.enabled,n.selected,n.online,n.ready]));
+    if(allocationKey===key)return;allocationKey=key;
+    target.replaceChildren();
+    for(const n of a.workers){
+      const label=document.createElement('label'),box=document.createElement('input');
+      box.type='checkbox';box.checked=n.enabled;box.disabled=!a.editable;
+      const detail=[];
+      if(n.source)detail.push(n.source==='discovered'?'Auto discovery':'Registered',n.online?(n.ready?'MPS Ready':'Waiting for training environment'):'Offline');
+      detail.push(!n.enabled?'Manually excluded':n.selected?'Available for next run':'Awaiting selection');
+      label.append(box,document.createTextNode(n.name+' · '+detail.join(' · ')));target.append(label);
+      box.onchange=async()=>{savingAllocation=true;target.querySelectorAll('input').forEach(el=>el.disabled=true);try{
+        const reply=await fetch('/api/allocation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.name,enabled:box.checked})});
+        if(!reply.ok)throw new Error();status.textContent='Node settings saved';
+      }catch{box.checked=!box.checked;status.textContent='Save failed'}finally{savingAllocation=false;allocationKey=null;await allocations()}};
+    }
+  }catch{status.textContent='Could not read node settings'}
+}
+async function refresh(){
+  if(loading)return;loading=true;$('refresh').disabled=true;
+  const cancel=new AbortController(),timeout=setTimeout(()=>cancel.abort(),9000);
+  try{
+    const res=await fetch('/api/resources',{cache:'no-store',signal:cancel.signal});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const data=await res.json();
+    if(!finite(data.sampled_at)||!data.summary||!Array.isArray(data.nodes))throw Error('Unexpected snapshot format');
+    snapshot=data;requestError='';void allocations();summaryView();renderNodes();renderDetail();drawCharts();renderEvents();
+    await renderProbe(cancel.signal);
+  }catch(e){requestError='Could not load the resource snapshot · '+(e.name==='AbortError'?'Connection timed out':String(e.message||e));}
+  finally{showStatus();clearTimeout(timeout);loading=false;$('refresh').disabled=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,5000);}
+}
+$('scope').addEventListener('change',event=>{
+  chartScope=event.target.value;if(chartScope){focus=chartScope;renderNodes();renderDetail();}drawCharts();
+});
+document.querySelectorAll('[data-minutes]').forEach(button=>button.addEventListener('click',()=>{
+  minutes=Number(button.dataset.minutes);
+  document.querySelectorAll('[data-minutes]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  drawCharts();
+}));
+$('refresh').addEventListener('click',refresh);
+let frame;
+window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(drawCharts);});
+refresh();
+</script>
+</body></html>

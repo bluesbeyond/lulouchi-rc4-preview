@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>local.lulouchi.training-matrix</string>
+    <key>WorkingDirectory</key><string>/absolute/path/to/lulouchi</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/absolute/path/to/pyenv-environment/bin/python</string>
+        <string>-u</string>
+        <string>-m</string><string>examples.resnet50_matrix</string>
+        <string>--config</string><string>/absolute/path/to/lulouchi/examples/resnet50-inat2021.toml</string>
+        <string>--data</string><string>/absolute/path/to/inaturalist2021</string>
+        <string>--output</string><string>/absolute/path/to/experiment</string>
+        <string>--monitor-port</string><string>8791</string>
+    </array>
+    <key>RunAtLoad</key><true/>
+    <key>StandardOutPath</key><string>/absolute/path/to/experiment/queue.log</string>
+    <key>StandardErrorPath</key><string>/absolute/path/to/experiment/queue.log</string>
+</dict>
+</plist>

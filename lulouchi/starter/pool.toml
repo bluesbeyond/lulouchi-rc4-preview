@@ -1,0 +1,19 @@
+# Optional constructor for open_pool and the model-specific status check.
+# parallelize(network) uses the instance supplied by the training script.
+[model]
+file = "model.py"
+factory = "build_model"
+
+[cluster]
+selection = ".lulouchi/allocation.json"
+workers = []
+# For a second Mac, replace the empty list with its SSH host and pyenv Python.
+# workers = [{ host = "studio-two.local", python = "/absolute/path/to/mps-train/bin/python" }]
+# Optional relative batch sizes, with the coordinating Mac first
+# shard_weights = [2, 1]
+
+# To discover paired Apple Silicon Macs on the Thunderbolt bridge, set their
+# remote interpreter path and uncomment the table below. pool set pool.toml NAME off excludes a Mac.
+# [cluster.discovery]
+# interface = "bridge0"
+# python = "~/.pyenv/versions/mps-train/bin/python"

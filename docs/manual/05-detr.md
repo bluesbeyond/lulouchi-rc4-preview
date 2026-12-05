@@ -1,0 +1,75 @@
+# 5. Classic DETR on COCO with resident replicas
+
+This case uses the pinned original DETR-R50, native augmentations, Hungarian matching, class and box losses, and AdamW. Each Mac reads its own COCO images. Both keep a full replica. The training update exchanges the FP32 model gradients and small control messages. [Original DETR repository](https://github.com/facebookresearch/detr/tree/29901c51d7fe8712168b8d0d64351170bc0f83e0) · [COCO 2017](https://cocodataset.org/#download)
+
+## Step 1. Stage the original data and code
+
+On each Mac, provide the official `train2017/`, `val2017/`, and `annotations/` directories. Compare the train and validation annotation digests. Choose a detector run directory on the coordinator. On the worker create its own Git checkout of the handbook revision and install its wheel and packages as in Chapter 1. Run the next code and dependency commands on both Macs.
+
+~~~sh
+export COCO_ROOT=/absolute/path/to/coco2017
+python -m pip install scipy==1.16.3 pycocotools==2.0.10
+git clone https://github.com/facebookresearch/detr.git "$LAB/detr-upstream"
+git -C "$LAB/detr-upstream" checkout 29901c51d7fe8712168b8d0d64351170bc0f83e0
+shasum -a 256 "$COCO_ROOT/annotations/instances_train2017.json" \
+  "$COCO_ROOT/annotations/instances_val2017.json"
+~~~
+
+On first use TorchVision may fetch the original ResNet-50 ImageNet checkpoint into the local Torch cache. Keep the same initialization on both nodes. Use one fixed seed and the same dataset paths and sample counts per topology. The annotation digest and initial model hash are checked at launch.
+
+## Step 2. Verify numerics and probe
+
+Start with small physical microbatches. Test both hosts individually if available. For a full 60%-capacity experiment choose measured safe candidates from your own Macs.
+
+~~~sh
+cd "$SOURCE"
+mkdir -p "$LAB/detr-runs"
+python -m examples.native_training.detr_resident \
+  --upstream "$LAB/detr-upstream" --data "$COCO_ROOT" \
+  --out "$LAB/detr-runs/solo-probe" --seed 42 --shards 8 --micro 2 --steps 4
+~~~
+
+For the pair, put the worker's values in `peer.json` on the coordinator. Patch the example paths below to the ones verified on that worker. The `ssh_config` entry is optional and belongs to the coordinator. The other paths refer to the worker. The run directory and local state directory are passed separately to the coordinator.
+
+~~~json
+{
+  "node": {"host": "training-worker", "python": "/worker/venv/bin/python"},
+  "python": "/worker/venv/bin/python",
+  "entry": "/worker/source/examples/native_training/detr_resident.py",
+  "env": ["env", "OMP_NUM_THREADS=2"],
+  "data": "/worker/datasets/coco2017",
+  "upstream": "/worker/detr-upstream",
+  "state_dir": "/worker/runs/detr-state"
+}
+~~~
+
+~~~sh
+python -m examples.native_training.detr_resident \
+  --upstream "$LAB/detr-upstream" --data "$COCO_ROOT" \
+  --peer "$LAB/peer.json" --out "$LAB/detr-runs/pair-probe" \
+  --seed 42 --shards 4 4 --micro 2 2 --steps 4
+~~~
+
+The example compares 32 images over four matched updates. Check `steps.jsonl` for actual physical microbatches, accounted images, loss, per-node memory, waiting and bytes. Larger matched windows can use more representative settings. The archived performance evidence used 512 images and effective batch 128. Three of the four updates contributed to timed throughput. Both single machines, both coordinator roles, and alternative splits were measured.
+
+The case qualification separately replayed the native criterion on captured real boxes and outputs. Across 128 images and 920 boxes, both Macs matched the CPU Hungarian assignments across all decoder heads, with maximum absolute native loss-term difference below 0.000001. Detector counts come from target lengths. The older segmentation mask-count issue is addressed in Chapter 4. [DETR reduction audit](../../lulouchi/misc/README.md#classic-detr-on-coco-instances)
+
+## Step 3. Complete a verified epoch
+
+Use the tested shards and microbatches. The Group A example below used area-aware sizing because DETR's original augmentation produces different padded image shapes. Run with a fresh `--out` directory. The reference effective batch here is 128.
+
+~~~sh
+python -m examples.native_training.detr_resident \
+  --upstream "$LAB/detr-upstream" --data "$COCO_ROOT" \
+  --peer "$LAB/peer.json" --out "$LAB/detr-runs/epoch-01" \
+  --seed 42 --shards 64 64 --micro 64 18 --area-reference 1450000 \
+  --epoch --state-dir "$LAB/detr-state"
+~~~
+
+A planned recycle writes `recycle.json` in the segment. Both machines save the same checkpoint slot locally. Read the coordinator's `latest.json`, then repeat with a fresh `--out` and add `--resume "$LAB/detr-state/SLOT"`, replacing `SLOT` with the published slot filename. Keep the same state directory, seed and effective batch. A genuine allocation failure can justify lower microbatch values. After the final segment, check the sample cursor, final checkpoint and the 5,000-image COCO evaluation in `result.json`.
+
+## Step 4. Read the replay
+
+The [recorded detection cases](replay.html) provide a read-only copy of benchmark and epoch measurements. In the appendix, the 1.36× rate is explicitly a matched short test. The 118,287-image epoch establishes that the pair trained successfully and its loss decreased. Per-step host memory is recorded as a physical peak in GiB.
+
+![Replay of the completed DETR epoch with measured memory and training loss](images/05-detr.png)

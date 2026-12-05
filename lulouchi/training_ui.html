@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lulouchi · Training</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 "Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:#0d151c;color:#e8eff3}
+body{max-width:940px;margin:0 auto;padding:2rem clamp(1rem,4vw,3rem)}
+header,form,li{display:flex;align-items:center;gap:1rem;justify-content:space-between}
+header{border-bottom:1px solid #30404d;padding-bottom:.8rem}h1{font-size:1.65rem;margin:0}
+h2{font-size:1.1rem;margin:0 0 1rem}section{margin:2.2rem 0}a{color:#80dfc1}
+form{background:#16222c;padding:1.25rem;border-radius:.6rem;flex-wrap:wrap}
+label{display:grid;gap:.35rem;flex:1;font-size:.85rem;color:#bfd0da}
+select,button{font:inherit;padding:.6rem .85rem;border:1px solid #405665;border-radius:.35rem}
+select{background:#101b24;color:inherit;min-width:0}button{align-self:end;color:#08251e;background:#80dfc1;font-weight:650;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}ul{margin:0;padding:0;list-style:none}li{border-bottom:1px solid #273946;padding:.8rem 0}
+li div{min-width:0}li a,small{overflow-wrap:anywhere}small{display:block;color:#a2b4c2}.phase{white-space:nowrap;color:#cee2e8}
+#notice{min-height:1.5em;color:#f4cc8a}
+</style>
+<header><h1>Lulouchi Training</h1><a href="/resources">Resource pool and node configuration</a></header>
+<section><h2>Start job</h2><form id="launch"><label>Training launcher<select id="task"></select></label><button id="start" disabled>Start</button></form>
+<p id="notice" role="status"></p></section>
+<section><h2>Run records</h2><ul id="history"></ul></section>
+<script>
+const task=document.querySelector('#task'), start=document.querySelector('#start');
+const notice=document.querySelector('#notice'), historyList=document.querySelector('#history');
+const phases={starting:'Starting',running:'Running',complete:'Complete',failed:'Failed',interrupted:'Interrupted'};
+let busy=false;
+async function refresh(){
+  const r=await fetch('/api/jobs',{cache:'no-store'});if(!r.ok)throw Error('Could not read run records');
+  const data=await r.json(),selected=task.value;
+  task.replaceChildren(...Object.entries(data.tasks).map(([key,label])=>new Option(label,key)));
+  if(Object.hasOwn(data.tasks,selected))task.value=selected;
+  start.disabled=busy||data.active!==null||task.options.length===0;
+  historyList.replaceChildren();
+  if(!data.jobs.length){const p=document.createElement('li');p.textContent='No run records yet';historyList.append(p)}
+  for(const job of data.jobs){
+    const row=document.createElement('li'),info=document.createElement('div'),link=document.createElement('a');
+    link.href='/jobs/'+encodeURIComponent(job.id)+'/';link.textContent=job.label;
+    const id=document.createElement('small');id.textContent=job.id;
+    const phase=document.createElement('span');phase.className='phase';phase.textContent=phases[job.phase]||job.phase;
+    info.append(link);if(job.label!==job.id)info.append(id);row.append(info,phase);historyList.append(row)}
+  return data;
+}
+document.querySelector('#launch').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||start.disabled)return;busy=true;start.disabled=true;notice.textContent='';
+  try{const r=await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:task.value})});
+    if(!r.ok)throw Error(r.status===409?'A job is already running':'Could not start. Check the terminal and project configuration.');
+    const job=await r.json();location.assign('/jobs/'+encodeURIComponent(job.id)+'/');
+  }catch(e){notice.textContent=e.message;busy=false;await refresh().catch(()=>{})}
+});
+async function poll(){try{await refresh()}catch(e){notice.textContent=e.message;start.disabled=true}finally{setTimeout(poll,3000)}}
+poll();
+</script></html>
