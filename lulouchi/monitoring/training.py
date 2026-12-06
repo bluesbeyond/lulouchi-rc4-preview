@@ -44,10 +44,14 @@ def view(root):
     latest = last("steps") or last("probe-step")
     state = last("state")
     state.update(read(root / "timing.json", {}))
+    plan = config.get("plan") or read(root / "selection.json", {}) or {}
     return dict(
         state=state,
         setup=last("setup"),
-        plan=config.get("plan") or read(root / "selection.json", {}),
+        plan=plan,
+        checkpoint=last("checkpoints"),
+        balance=store.latest("balance", 30),
+        recovery=store.latest("recovery", 15),
         config={
             k: config[k]
             for k in (
@@ -56,6 +60,8 @@ def view(root):
                 "initial_shards",
                 "initial_micro",
                 "micro_limits",
+                "physical_memory_target",
+                "require_shard_probe",
                 "loader_workers",
                 "seed",
                 "manifest",
@@ -67,7 +73,7 @@ def view(root):
             if k in config
         },
         elastic=store.latest("elastic", 40),
-        trials=store.latest("trials"),
+        trials=store.latest("trials") or plan.get("shard_probe", {}).get("candidates", []),
         milestones=store.latest("milestones"),
         latest=latest,
         steps=[

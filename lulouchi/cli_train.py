@@ -131,7 +131,7 @@ def fit(args):
     from .prepare.project import Project
     from .prepare.session import dispatch
 
-    print(dispatch(Project(args.config), "fit", args.run_dir), flush=True)
+    print(dispatch(Project(args.config), "fit", args.run_dir, resume=args.resume), flush=True)
 
 
 def elastic(args):
@@ -224,6 +224,7 @@ def add_commands(parser):
     )
     job.add_argument("config")
     job.add_argument("--run-dir", type=Path, required=True)
+    job.add_argument("--resume", action="store_true", help="Resume this run from its verified durable checkpoint")
     job.set_defaults(handler=fit)
     probe = actions.add_parser(
         "preflight", help="Check each Mac's idle workloads, memory pressure and MPS readiness"

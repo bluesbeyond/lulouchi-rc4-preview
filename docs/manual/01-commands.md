@@ -4,7 +4,7 @@
 
 For an existing project, the [code integration guide](01-code.md) traces the Python wrapper, prepared workload adapter, gradient exchange and update boundary. The [examples index](../../examples/README.md) links each runnable case to the original model source.
 
-Lulouchi runs on Apple Silicon with native Python, PyTorch and MPS. OpenSSH connects the nodes. The browser pages read data served by local Python. Installation downloads source from GitHub and dependencies from the Python package index. This public preview can be cloned over HTTPS without signing in. Once installed and the data are staged, training and replay use the local files and the links between the Macs. There are no AI service accounts, model API credentials, agent tools, or model endpoints in this workflow.
+Lulouchi runs on Apple Silicon with native Python, PyTorch and MPS. The prepared coordinator starts workers in their Python virtual environments over OpenSSH and exchanges gradients over dedicated SSH streams. The browser pages read data served by local Python. Installation downloads source from GitHub and dependencies from the Python package index. This public preview can be cloned over HTTPS without signing in. Once installed and the data are staged, training and replay use the local files and the links between the Macs. There are no AI service accounts, model API credentials, agent tools, cluster launchers, or distributed process groups in this fixed workflow.
 
 | Task | Command | What is written or changed |
 |---|---|---|
@@ -22,28 +22,64 @@ Lulouchi runs on Apple Silicon with native Python, PyTorch and MPS. OpenSSH conn
 
 An effective batch is the sample set used by one optimizer update. Each node's shard is its share of that set. A physical microbatch is the number of samples actually presented to that node in one forward and backward pass. Several microbatches can contribute to the same update. Keep the same effective batch and sample sequence across a performance comparison. Use the probe to choose physical sizes for the specific workload and devices.
 
-## Check out the GitHub release tag
+## Heat and ventilation under sustained MPS load
 
-On the coordinator, install the same native Python 3.11 release you intend to use on the workers. The example environment was checked on Python 3.11.9. Use Terminal, and run `uname -m` to confirm `arm64`. If Git is missing, install the Apple Command Line Tools. Use the public preview HTTPS URL to check out the release tag. [Python for macOS](https://www.python.org/downloads/macos/) · [GitHub cloning guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+High-load MPS probes and long GPU training runs can generate considerable heat, especially on a MacBook. Use a firm, stable surface with good airflow. Keep vents clear and keep the laptop off bedding, cushions and other soft surfaces. Keep liquids, moisture and anything that can create condensation away from the enclosure and vents. Apple specifies an ambient operating range of **10–35 °C (50–95 °F)** for Mac laptops. The specifications for the M2 Max MacBook Pro and the M2 Ultra Mac Studio give the same range. This is the temperature of the air around the computer. Check the operating requirements for your exact model. [Apple laptop temperature and ventilation guidance](https://support.apple.com/en-us/102336) · [MacBook Pro specifications](https://support.apple.com/en-gb/111838) · [Mac Studio specifications](https://support.apple.com/en-ie/111835) · [Mac Studio safety guide](https://support.apple.com/en-nz/guide/mac-studio/apd9b8f7aa11/mac)
+
+Check each node before a high-load probe and watch its internal GPU and CPU sensor trends during the fit. Apple advises reducing CPU and GPU work at macOS thermal state `serious` and minimizing activity at `critical` so the device can cool. Stop the fit from its terminal if thermal pressure reaches these levels or macOS issues a temperature warning. Check airflow and room temperature before resuming from a verified checkpoint. [Apple thermal states](https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.enum) · [Checkpoint and thermal recovery](08-recovery.md)
+
+## Create a lab and obtain the release source
+
+On the coordinator, install the same native Python 3.11 release you intend to use on the workers. The example environment was checked on Python 3.11.9. Use Terminal and confirm that `uname -m` prints `arm64`. [Python for macOS](https://www.python.org/downloads/macos/)
 
 ~~~sh
 uname -m
-git --version
 python3.11 --version
 mkdir -p lulouchi-lab
 cd lulouchi-lab
 export LAB="$PWD"
+export REF=v0.7.0rc5
+mkdir -p "$LAB/receipts"
+~~~
+
+Choose one of the following source routes. Both start from the [RC5 GitHub release](https://github.com/bluesbeyond/lulouchi-rc4-preview/releases/tag/v0.7.0rc5).
+
+### Git clone
+
+If Git is missing, install the Apple Command Line Tools. Set `LULOUCHI_REPO` before this block if you use a mirror that carries the release tag. [GitHub cloning guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+
+~~~sh
+git --version
 export SOURCE="$LAB/source"
-export REPO=https://github.com/bluesbeyond/lulouchi-rc4-preview.git
-export REF=v0.7.0rc4
+export REPO="${LULOUCHI_REPO:-https://github.com/bluesbeyond/lulouchi-rc4-preview.git}"
 git ls-remote --exit-code --tags "$REPO" "refs/tags/$REF"
 git clone --single-branch --branch "$REF" "$REPO" "$SOURCE"
-git -C "$SOURCE" rev-parse "$REF^{commit}"
-git -C "$SOURCE" rev-parse HEAD
+test "$(git -C "$SOURCE" rev-parse "$REF^{commit}")" = "$(git -C "$SOURCE" rev-parse HEAD)"
+git -C "$SOURCE" rev-parse HEAD > "$LAB/receipts/source-commit.txt"
 git -C "$SOURCE" status --short
 ~~~
 
-The two commit IDs must agree. The last command prints nothing on a clean checkout. Git checks out a tag at a fixed commit. Keep the commit returned by `rev-parse` with your run.
+The last command prints nothing on a clean checkout.
+
+### Source archive
+
+Download `lulouchi-0.7.0rc5-source.tar.gz` and `SHA256SUMS` from the release assets. Set `RC5_DOWNLOADS` to their directory. Stop if the checksum check fails.
+
+~~~sh
+export RC5_DOWNLOADS="${RC5_DOWNLOADS:-$HOME/Downloads}"
+archive="lulouchi-${REF#v}-source.tar.gz"
+(
+  cd "$RC5_DOWNLOADS" &&
+  awk -v asset="$archive" '$2 == asset {print; found=1} END {exit !found}' SHA256SUMS |
+    shasum -a 256 -c -
+) &&
+tar -xzf "$RC5_DOWNLOADS/$archive" -C "$LAB" &&
+export SOURCE="$LAB/lulouchi-${REF#v}" &&
+grep -Eq '^[a-f0-9]{40}$' "$SOURCE/RELEASE_COMMIT" &&
+cp "$SOURCE/RELEASE_COMMIT" "$LAB/receipts/source-commit.txt"
+~~~
+
+The checksum-verified archive carries the Git commit in `RELEASE_COMMIT`. Keep the recorded commit with your run.
 
 ## Install and verify
 
@@ -52,20 +88,17 @@ export BASE_PY="$(python3.11 -c 'import sys; print(sys.executable)')"
 "$BASE_PY" -m venv "$LAB/.venv"
 source "$LAB/.venv/bin/activate"
 python -m pip wheel --no-deps "$SOURCE" -w "$LAB/dist"
-export WHEEL="$LAB/dist/lulouchi-0.7.0rc4-py3-none-any.whl"
+export WHEEL="$LAB/dist/lulouchi-0.7.0rc5-py3-none-any.whl"
 python -m pip install "$WHEEL" -r "$SOURCE/docs/manual/requirements.txt"
 python -m pip check
 export LOCK="$LAB/requirements.lock"
 python -m pip freeze --exclude lulouchi > "$LOCK"
-mkdir -p "$LAB/receipts"
-git -C "$SOURCE" rev-parse "$REF^{commit}"
-git -C "$SOURCE" rev-parse HEAD > "$LAB/receipts/git-commit.txt"
 shasum -a 256 "$WHEEL" > "$LAB/receipts/wheel.sha256"
 lulouchi --version
 lulouchi train doctor
 ~~~
 
-Expected results are `0.7.0rc4`, no broken requirements, and a working MPS tensor calculation. A successful CPU import alone does not establish MPS readiness. To set up an offline worker, put a wheelhouse with the exact locked dependencies at the same absolute location on each Mac and pass `--wheelhouse /your/path` to `prepare env`.
+Expected results are `0.7.0rc5`, no broken requirements, and a working MPS tensor calculation. A successful CPU import alone does not establish MPS readiness. To set up an offline worker, put a wheelhouse with the exact locked dependencies at the same absolute location on each Mac and pass `--wheelhouse /your/path` to `prepare env`.
 
 ![Clean installation and MPS receipts in a terminal](images/01-install.png)
 

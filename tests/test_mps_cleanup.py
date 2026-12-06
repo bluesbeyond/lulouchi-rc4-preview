@@ -68,7 +68,7 @@ class CoordinatorGuardTests(unittest.TestCase):
         from types import SimpleNamespace
         from lulouchi.fixed_training import Replica
         rank = {"samples": [], "system_peak_bytes": 20}
-        replica = SimpleNamespace(physical_memory_target=.6, identity={"host": "local"},
+        replica = SimpleNamespace(physical_memory_target=.6, dynamic_balance=False, identity={"host": "local"},
                                   base={"vm_pages": {"Swapouts": 2}})
         replica.check_physical = lambda rows, stage: Replica.check_physical(replica, rows, stage)
         snapshot = {"physical_free_fraction": .32, "system_used_bytes": 30,

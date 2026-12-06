@@ -63,6 +63,21 @@ def record(cfg, selected, members):
                 micro_limits={name: cfg["micro_limits"][name] for name in cfg["names"]})
 
 
+def measured_shards(cfg, plan):
+    counts = plan.get("shard_probe")
+    batch, ranks = sum(cfg["initial_shards"]), len(cfg["names"])
+    if not isinstance(counts, dict):
+        return False
+    splits = counts.get("splits")
+    return (isinstance(splits, list)
+            and all(isinstance(split, list) and len(split) == ranks
+                    and all(type(n) is int and n > 0 for n in split) and sum(split) == batch
+                    for split in splits)
+            and len(set(map(tuple, splits))) >= (1 if batch == ranks else 2)
+            and plan.get("shards") in splits
+            and type(plan.get("replicates")) is int and plan["replicates"] >= 3)
+
+
 def reusable(cfg, plan):
     entry = plan.get("qualification", {})
     if not isinstance(entry, dict):

@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 
-from ..monitor import PROBE, aggregate, with_rates
+from ..monitor import CAPS, PROBE, aggregate, with_rates
 from ..ssh import ssh_args
 from .metrics_log import MetricsLog
 
@@ -59,6 +59,7 @@ class RunRecorder:
             online = key in self.latest and key not in self.errors
             data.update(id=data.get("id", key), name=node.get("name") or data.get("name", node["host"]),
                         host=node["host"], online=online, role="controller" if key == "local" else "worker",
+                        interpreter_source="Prepared training environment" if node.get("prepared") else "Configured interpreter",
                         error=self.errors.get(key))
             rows.append(data)
             if (online or key in self.errors) and self.states.get(key) != online:
@@ -133,7 +134,10 @@ class RunRecorder:
                                 if not isinstance(raw.get("memory_total"), int):
                                     raise ValueError("Resource sample missing physical memory capacity")
                                 raw["last_seen"] = time.time()
-                                self.latest[key] = with_rates(raw, self.raw.get(key, {}))
+                                prior = self.raw.get(key, {})
+                                if prior.get("id") == raw.get("id") and not raw.get("caps_checked"):
+                                    raw = {**{field: prior[field] for field in CAPS if field in prior}, **raw}
+                                self.latest[key] = with_rates(raw, prior)
                                 self.raw[key] = raw
                                 last_rx[key] = time.monotonic()
                                 self.errors.pop(key, None)

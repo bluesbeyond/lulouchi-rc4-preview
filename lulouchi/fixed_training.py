@@ -26,6 +26,10 @@ from .train_memory import counters, sample
 from .wire import cpu_thread_info, pack_tensors, receive, receive_sized, send, unpack_tensors
 
 
+class ResourceGuardError(RuntimeError):
+    """A worker stopped before returning its gradient because a hard guard fired."""
+
+
 class ShardSampler:
     """Positions refer to a global, ordered manifest shared by the replicas."""
     def configure(self, shards, rank, micro, limit):
@@ -133,6 +137,8 @@ class Replica:
                              samples=len(data), torch=str(torch.__version__), pid=os.getpid())
         physical_target = cfg.get("physical_memory_target")
         self.physical_memory_target = physical_target
+        self.dynamic_balance = bool(cfg.get("dynamic_balance"))
+        self.probe_only = cfg.get("probe_only", False)
         self.cleanup = MPSCleanup(cfg.get("mps_cleanup", "balanced"), physical_target)
         self.identity["mps_cleanup"] = self.cleanup.policy
         if receipt := self.cleanup.boundary("startup"):
@@ -226,7 +232,7 @@ class Replica:
         if self.prepared or self.audit_positions:
             from .resource_probe import thermal_pressure
             if thermal_pressure() in ("serious","critical"):
-                raise RuntimeError("Thermal guard stopped the update on "+self.identity["host"])
+                raise ResourceGuardError("Thermal guard stopped the update on "+self.identity["host"])
         self.model.zero_grad(set_to_none=True)
         loss_sum = fwd = bwd = io_wait = decode = augment = cpu = 0.
         seen = units = expected_units = 0
@@ -239,9 +245,12 @@ class Replica:
         cleanups = []
         for _ in range(math.ceil(self.sampler.count / self.sampler.micro)):
             vm=counters().read()
-            if vm["pressure"]>=4 or (self.probing and (vm["pressure"]!=1 or vm["used_fraction"]>.75 or
+            strict_probe = self.probing and (self.probe_only or not self.dynamic_balance)
+            if self.dynamic_balance:
+                self.check_physical([vm], "before microbatch")
+            if vm["pressure"]>=4 or (strict_probe and (vm["pressure"]!=1 or vm["used_fraction"]>.75 or
                     vm["vm_pages"]["Swapouts"]>self.base["vm_pages"]["Swapouts"])):
-                raise RuntimeError("Node memory guard stopped the step on "+self.identity["host"])
+                raise ResourceGuardError("Node memory guard stopped the step on "+self.identity["host"])
             if receipt := self.cleanup.before_microbatch(vm):
                 cleanups.append(receipt)
             t=time.perf_counter()
@@ -300,19 +309,21 @@ class Replica:
                     memory=mem,samples=samples,mps_cleanup=cleanups)
 
     def check_physical(self, readings, stage):
-        if self.physical_memory_target is None:
+        if self.physical_memory_target is None and not self.dynamic_balance:
             return
         for row in readings:
             occupied = 1 - row["physical_free_fraction"]
             swapped = row["vm_pages"]["Swapouts"] > self.base["vm_pages"]["Swapouts"]
-            if swapped or row["pressure"] >= 4 or occupied > self.physical_memory_target + .05:
-                raise RuntimeError(
+            legacy_limit = (not self.dynamic_balance and self.physical_memory_target is not None
+                            and occupied > self.physical_memory_target + .05)
+            if swapped or row["pressure"] >= 4 or legacy_limit:
+                raise ResourceGuardError(
                     f"Physical memory guard stopped the uncommitted update on {self.identity['host']} "
                     f"{stage}: occupied={occupied:.3f}, pressure={row['pressure']}, new_swapouts={swapped}"
                 )
 
     def coordinator_memory(self, stage, rank):
-        if self.physical_memory_target is not None:
+        if self.physical_memory_target is not None or self.dynamic_balance:
             measured = sample()
             rank["samples"].append(dict(measured, stage=stage))
             rank["system_peak_bytes"] = max(rank["system_peak_bytes"], measured["system_used_bytes"])
@@ -347,14 +358,23 @@ def worker():
                 replica.configure(**msg["plan"])
                 send(writer,{"ready":True})
                 continue
-            replica.load_packet(msg)
             try:
+                replica.load_packet(msg)
                 row=replica.compute(msg["total"],msg.pop("batches", None))
+                t=time.perf_counter()
+                grads=pack_tensors(p.grad for p in replica.params)
             except LossDenominatorError as exc:
                 send(writer, {"ready": False, "denominator_error": str(exc)})
                 break
-            t=time.perf_counter()
-            grads=pack_tensors(p.grad for p in replica.params)
+            except (ResourceGuardError, torch.OutOfMemoryError) as exc:
+                send(writer, {"ready": False, "resource_error": str(exc)})
+                raise
+            except Exception as exc:
+                if isinstance(exc, RuntimeError) and "mps backend out of memory" in str(exc).lower():
+                    send(writer, {"ready": False, "resource_error": str(exc)})
+                else:
+                    send(writer, {"ready": False, "training_error": f"{type(exc).__name__}: {exc}"})
+                raise
             row["gradient_pack_s"]=time.perf_counter()-t
             send(writer,{"ready":True})
             send(writer,{"row":row,"grads":grads,"buffers":replica.buffers()})
@@ -389,6 +409,10 @@ class Link:
             status = receive(self.proc.stdout)
             if "denominator_error" in status:
                 raise LossDenominatorError(f"{self.name}: {status['denominator_error']}")
+            if "resource_error" in status:
+                raise ResourceGuardError(f"{self.name}: {status['resource_error']}")
+            if "training_error" in status:
+                raise RuntimeError(f"{self.name}: {status['training_error']}")
             if not status.get("ready"):
                 raise RuntimeError("Worker failed before gradient return")
             ready=clock()

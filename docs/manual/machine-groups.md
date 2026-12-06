@@ -21,7 +21,7 @@ Studio1 and Studio2 below are role labels for the walkthrough. Studio2 is the co
 | Studio1 | Mac Studio, M2 Ultra | 24 / 60 | 192 GiB | 27.3 | Initial worker, direct Thunderbolt 4 link |
 | MacBook | MacBook, M2 Max | 12 / 38 | 96 GiB | 27.3 | Optional worker, direct USB4 link |
 
-The archived resource recordings identify all three chips, capacities, core counts and OS versions. The earlier admission run used Studio1 as coordinator and recorded PyTorch 2.7.1. The archived wheelhouse contains TorchVision 0.22.1 for arm64 Python 3.11. A MacBook log records Python 3.11.9. The same exact Python patch and TorchVision installation have yet to be rechecked on all three nodes for this tag. Confirm both routes and measure their actual behavior. The MacBook connection is described as USB4 without assuming Thunderbolt certification. [Group B walkthrough and historical evidence](../three-mac-acceptance/README.md)
+The archived resource recordings identify all three chips, capacities, core counts and OS versions. The RC5 full-epoch acceptance used the two Group B studios in both coordinator directions, with 192-1 for Studio1 and 192-2 for Studio2 in the receipts. The fixed three-Mac setup verified both bridge routes from Studio2 and used Python 3.11.9, PyTorch 2.7.1 and TorchVision 0.22.1 on all three nodes. The historical admission run used Studio1 as coordinator. The MacBook connection is recorded as USB4. [Group B walkthrough and historical evidence](../three-mac-acceptance/README.md) · [RC5 full epochs](appendix.md#rc5-inaturalist-full-epochs)
 
 ## Record the next run
 

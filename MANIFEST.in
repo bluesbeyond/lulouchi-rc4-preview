@@ -1,4 +1,4 @@
-include LICENSE NOTICE.md CHANGELOG.md CONTRIBUTING.md
+include LICENSE NOTICE.md CHANGELOG.md CONTRIBUTING.md RELEASE_COMMIT
 include lulouchi/misc/README.md
 
 recursive-include LICENSES *.txt

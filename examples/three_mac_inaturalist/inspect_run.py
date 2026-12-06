@@ -108,6 +108,9 @@ def probe(run):
     session = json.loads((run / "session.json").read_text())
     setup = fixed_rows(run, "setup")[-1][1]
     selection = json.loads((run / "selection.json").read_text())
+    # The published plan adds qualification metadata to the measured trial.
+    measured_selection = {key: value for key, value in selection.items()
+                          if key not in ("selection_reason", "shard_probe")}
     timed = [row for _, row in fixed_rows(run, "probe-step") if not row["warmup"]]
     trials = []
     for trial, (_, row) in enumerate(fixed_rows(run, "trials"), start=1):
@@ -117,12 +120,15 @@ def probe(run):
             raise ValueError("Probe step ledger and candidate summary disagree")
         rates = [batch / step["step_s"] for step in steps]
         rank_measurements = []
+        physical = row.get("physical_used_fraction")
         for index, (count, micro) in enumerate(zip(row["shards"], row["microbatches"], strict=True)):
             ranks = [step["ranks"][index] for step in steps]
             stats = dict(samples=count, share_pct=100 * count / batch, microbatch=micro,
                          load_wait_s=mean(rank["loader_wait_s"] for rank in ranks),
                          mps_compute_s=mean(rank["mps_forward_s"] + rank["mps_backward_s"] for rank in ranks),
                          gradient_arrival_s=mean(rank["gradient_delivery_s"] for rank in ranks))
+            if physical is not None:
+                stats["physical_peak_pct"] = 100 * physical[index]
             for counter in ("request_bytes", "response_bytes"):
                 values = [rank[counter] for rank in ranks if counter in rank]
                 if values:
@@ -133,11 +139,13 @@ def probe(run):
                            observed_rate_range=row.get("observed_rate_range", [min(rates), max(rates)]),
                            rate_scope="window" if "observed_rate_range" in row else "update",
                            coordinator_wait_s=row["root_wait_s"],
-                           ranks=rank_measurements, selected=row == selection, origin=row.get("origin")))
+                           arrival_gap_s=row.get("arrival_gap_s"),
+                           ranks=rank_measurements, selected=row == measured_selection, origin=row.get("origin")))
     if sum(trial["selected"] for trial in trials) != 1:
         raise ValueError("Expected one published selection in the probe ledger")
     return dict(nodes=len(selection["shards"]), manifest=session["manifest"], code_digest=session["code_digest"],
-                env_key=session["env_key"], seed=session["seed"], initial_model=setup["members"][0]["model"], trials=trials)
+                env_key=session["env_key"], seed=session["seed"], initial_model=setup["members"][0]["model"],
+                selection_reason=selection.get("selection_reason"), trials=trials)
 
 
 def compare(runs, min_gain):
@@ -170,13 +178,24 @@ def probe_html(result):
         title = "Short probe"
         trials = result["trials"]
         note = "Each window starts from the same initial model, with one warmup and three timed updates."
+        reasons = {
+            "memory_and_arrival": "The selected layout was near the configured memory target and minimized gradient arrival spread.",
+            "throughput_outside_target": "No layout met the memory target band on every rank. The displayed selection had the highest measured throughput.",
+            "repeatable_gain": "The selected layout cleared the configured repeatable gain threshold.",
+            "retained_start": "The starting layout was retained because no alternative cleared the configured gain threshold.",
+            "measured_throughput": "The selected layout had the highest measured throughput.",
+        }
+        if reason := reasons.get(result.get("selection_reason")):
+            note = f"{note} {reason}"
     heading = f"{title} · {count} {'Mac' if count == 1 else 'Macs'}"
     cards = []
     for trial in trials:
         share = "".join(f'<span style="flex:{rank["samples"]}">{rank["share_pct"]:.3g}%</span>' for rank in trial["ranks"])
+        memory = [f"{rank['physical_peak_pct']:.1f}%" if "physical_peak_pct" in rank else "Unavailable"
+                  for rank in trial["ranks"]]
         ranks = "".join(
             f"<tr><th>{'Coordinator' if index == 0 else f'Worker {index}'}</th>"
-            f"<td>{rank['samples']}</td><td>{rank['microbatch']}</td><td>{rank['load_wait_s']:.3f}</td>"
+            f"<td>{rank['samples']}</td><td>{rank['microbatch']}</td><td>{memory[index]}</td><td>{rank['load_wait_s']:.3f}</td>"
             f"<td>{rank['mps_compute_s']:.3f}</td><td>{rank['gradient_arrival_s']:.3f}</td></tr>"
             for index, rank in enumerate(trial["ranks"])
         )
@@ -184,11 +203,14 @@ def probe_html(result):
         label = " + ".join(str(value) for value in trial["shards"])
         badge = '<span class="pick">Selected within this topology</span>' if trial["selected"] else ""
         origin = f" · {escape(trial['origin'])}" if trial.get("origin") else ""
+        gap = trial.get("arrival_gap_s")
+        arrival = f" · arrival gap {gap:.3f} s/update" if gap is not None else ""
         cards.append(
-            f"<section><h2>{label} samples{origin} {badge}</h2><div class='share' aria-label='Sample share by rank'>{share}</div>"
+            f"<section><h2>{label} samples{origin} {badge}</h2>"
+            f"<div class='share-label'>Sample share by rank</div><div class='share'>{share}</div>"
             f"<p><strong>{trial['images_per_second']:.3f} images/s</strong> · {trial['rate_scope']} range {lower:.3f}–{upper:.3f}"
-            f" · coordinator wait {trial['coordinator_wait_s']:.3f} s/update</p>"
-            "<table><thead><tr><th>Rank</th><th>Samples</th><th>Microbatch</th>"
+            f" · coordinator wait {trial['coordinator_wait_s']:.3f} s/update{arrival}</p>"
+            "<table><thead><tr><th>Rank</th><th>Samples</th><th>Microbatch</th><th>Mean physical peak</th>"
             f"<th>Load wait (s)</th><th>MPS compute (s)</th><th>Gradient arrival (s)</th></tr></thead><tbody>{ranks}</tbody></table></section>"
         )
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -197,6 +219,7 @@ def probe_html(result):
 main{{max-width:1020px;margin:auto;padding:28px 24px}} h1,h2{{margin:0}} p{{color:#405550}}
 section{{border:1px solid #ccdcd4;border-radius:10px;background:#fff;padding:14px 20px;margin-top:12px}}
 .share{{display:flex;overflow:hidden;border-radius:4px;margin:8px 0;font-size:12px;color:#fff;text-align:center}}
+.share-label{{margin-top:8px;font-size:12px;color:#405550}}
 .share span{{padding:3px;background:#216752}} .share span:nth-child(2){{background:#315f8d}}
 .share span:nth-child(3){{background:#75533c}} .pick{{color:#216752;font-size:13px;font-weight:600}}
 table{{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}}

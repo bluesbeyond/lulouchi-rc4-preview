@@ -56,13 +56,13 @@ mkdir -p inat-setup && cd inat-setup
 ROOT="$PWD"
 BASE_PY="$(python3.11 -c 'import sys; print(sys.executable)')"
 REPO="https://github.com/bluesbeyond/lulouchi-rc4-preview.git"
-git clone --single-branch --branch v0.7.0rc4 "$REPO" source
+git clone --single-branch --branch v0.7.0rc5 "$REPO" source
 git -C source fsck --full
 git -C source rev-parse HEAD
 "$BASE_PY" -m venv "$ROOT/.venv"
 source "$ROOT/.venv/bin/activate"
 python -m pip wheel --no-deps --wheel-dir "$ROOT/dist" "$ROOT/source"
-WHEEL="$ROOT/dist/lulouchi-0.7.0rc4-py3-none-any.whl"
+WHEEL="$ROOT/dist/lulouchi-0.7.0rc5-py3-none-any.whl"
 shasum -a 256 "$WHEEL"
 python -m pip install "$WHEEL" 'torch==2.7.1' 'torchvision==0.22.1' 'cloudpickle==3.1.2'
 python -m pip check
@@ -71,7 +71,7 @@ lulouchi --version
 lulouchi train doctor
 ~~~
 
-Expect `lulouchi 0.7.0rc4`, no broken requirements, and a successful MPS calculation. Record the commit and preserve the wheel and lock so the workers can install the same versions. `prepare env` installs the wheel from the coordinator and resolves the lock on each Mac. Each Mac needs access to its configured package index. For an offline run, use `python -m pip download -r requirements.lock -d wheelhouse`, copy that directory to the same absolute path on each Mac, and pass it to `prepare env --wheelhouse`.
+Expect `lulouchi 0.7.0rc5`, no broken requirements, and a successful MPS calculation. Record the commit and preserve the wheel and lock so the workers can install the same versions. `prepare env` installs the wheel from the coordinator and resolves the lock on each Mac. Each Mac needs access to its configured package index. For an offline run, use `python -m pip download -r requirements.lock -d wheelhouse`, copy that directory to the same absolute path on each Mac, and pass it to `prepare env --wheelhouse`.
 
 ![Clean-clone Terminal output showing the RC2 environment and a successful MPS check](../assets/terminal-install.png)
 

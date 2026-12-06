@@ -1,5 +1,5 @@
 """Public PyTorch training APIs, loaded on demand."""
-__version__ = "0.7.0rc4"
+__version__ = "0.7.0rc5"
 
 __all__ = ["open_pool", "parallelize", "parallelize_layers"]
 

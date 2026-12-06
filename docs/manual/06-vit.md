@@ -30,6 +30,8 @@ Run on both machines. Check `passed`, assignments and the full-model gradient co
 
 ## Step 3. Measure and train
 
+Record the GPU sensor temperature and thermal pressure during the high-load probe and full fit. Check thermal pressure again after changing either node's microbatch. [Heat and ventilation guidance](01-commands.md#heat-and-ventilation-under-sustained-mps-load)
+
 ~~~sh
 python -m examples.native_training.yolos_resident \
   --upstream "$LAB/yolos/upstream" --data "$COCO_ROOT" \

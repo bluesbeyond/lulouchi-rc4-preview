@@ -1,13 +1,16 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lulouchi Training monitor</title>
 <style>:root{color-scheme:dark}body{background:#10171d;color:#eaf1f4;font:16px system-ui;margin:3rem auto;padding:0 1.5rem;max-width:1080px}h1{font-size:2rem}h2{font-size:1.2rem;margin-top:2rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;border-bottom:1px solid #344450;padding:.55em}p{color:#b9d0d6}a{color:#71e1bb}.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <h1>Training job</h1><p id="status" role="status"></p><nav><a id="jobs" href="/" hidden>Training jobs</a> <a id="resources" href="resources">Live metrics &amp; replay</a> <a id="console" href="console" hidden>Terminal output</a></nav>
+<section id="probe-plan" hidden><h2>Required shard probe</h2><p id="probe-plan-description"></p><section id="probe-trials" hidden><h3>Measured candidates</h3><div class="scroll"><table><thead><tr><th>Shards by node</th><th>Microbatches by node</th><th>Mean physical peak</th><th>Highest observed use</th><th>Arrival gap (s)</th><th>Coordinator wait (s)</th><th>Samples/s by window</th></tr></thead><tbody id="trials"></tbody></table></div></section></section>
+<section id="balance" hidden><h2>Dynamic balance</h2><p id="balance-summary"></p><div class="scroll"><table><thead><tr><th>After update</th><th>Next sample</th><th>Decision</th><th>Shards</th><th>Microbatches</th><th>Node and pressure</th></tr></thead><tbody id="balance-events"></tbody></table></div></section>
+<section id="durable" hidden><h2>Checkpoint and recovery</h2><p id="durable-cursor"></p><div class="scroll"><table><thead><tr><th>Event</th><th>Restored sample</th><th>Previous sample</th><th>Reason</th></tr></thead><tbody id="recovery-events"></tbody></table></div></section>
 <section id="adaptive" hidden><h2>Batching and recovery</h2><p id="adaptive-progress"></p><p id="adaptive-journal"></p>
 <div class="scroll"><table><thead><tr><th>Time</th><th>Decision</th><th>Optimizer update</th><th>Reason</th></tr></thead><tbody id="adaptive-events"></tbody></table></div></section>
 <section id="elastic" hidden><h2>Live pool expansion</h2><p id="elastic-state" role="status"></p>
 <div class="scroll"><table><thead><tr><th>Measured window</th><th>Optimizer update</th><th>Pool samples/s</th><th>Coordinator sync wait (s/step)</th></tr></thead><tbody id="windows"></tbody></table></div>
 <p id="elastic-time"></p><p id="elastic-boundary"></p><details><summary>Recorded membership events</summary><div class="scroll"><table><thead><tr><th>Phase</th><th>Active nodes</th><th>Next sample</th><th>Reason</th></tr></thead><tbody id="elastic-events"></tbody></table></div></details></section>
 <section id="pool-plans"><h2>Run configuration</h2><p id="config"></p><div class="scroll"><table><thead><tr><th>Nodes</th><th id="shard-label">Shards per update</th><th>Microbatch</th><th>Chip</th><th>Unified memory</th><th>Latest gradient arrival</th></tr></thead><tbody id="nodes"></tbody></table></div>
-<h2 id="link-title" hidden>Round-trip latency from coordinator</h2><p id="links"></p><h2>Dataset probe</h2><div class="scroll"><table><thead><tr><th>Shards by node</th><th>Microbatches by node</th><th>Timed observations</th><th>images/s</th><th>Coordinator wait</th></tr></thead><tbody id="trials"></tbody></table></div>
+<h2 id="link-title" hidden>Round-trip latency from coordinator</h2><p id="links"></p>
 </section><section id="milestones" hidden><h2>Per 50,000 images and epoch tail</h2><table><thead><tr><th>Samples</th><th>Segment duration</th><th>Cumulative training time</th><th>Cumulative loss</th></tr></thead><tbody id="points"></tbody></table></section><h2>Training ledger</h2><div class="scroll"><table><thead><tr><th>Update</th><th>Total samples / current batch</th><th>Update duration</th><th>images/s</th><th>Update loss</th></tr></thead><tbody id="steps"></tbody></table></div>
 <script>
 const el=id=>document.getElementById(id),fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
@@ -34,16 +37,43 @@ if(events.length){
 }
 el('resources').href=d.resource_url||'resources';el('jobs').hidden=!d.job_id;el('console').hidden=!d.console;
 el('status').textContent=[d.state.action,d.state.phase,d.state.error,d.state.process_s&&('End to end '+fmt(d.state.process_s)+' s')].filter(Boolean).join(' · ');
-el('config').textContent=[d.setup.model_class||c.workload?.factory||c.model?.factory,c.seed!=null&&('Seed '+c.seed),c.data,c.loader_workers!=null&&('DataLoader workers per node '+c.loader_workers)].filter(Boolean).join(' · ');
+const probing=d.state.action==='probe', hasPlan=Boolean(p.shards?.length&&p.microbatches?.length);
+el('probe-plan').hidden=!(probing||hasPlan)||Boolean(a);
+const probeReasons={retained_start:'Starting layout retained after repeated measurements',repeatable_gain:'Repeatable throughput gain',measured_throughput:'Highest measured throughput',memory_and_arrival:'Closest gradient arrivals near the memory target',throughput_outside_target:'Highest throughput outside the memory target tolerance'};
+const target=Number.isFinite(c.physical_memory_target)?'Physical memory target '+fmt(c.physical_memory_target*100,0)+'% per node':null;
+el('probe-plan-description').textContent=hasPlan
+  ? ['Selected shards '+p.shards.join(' / '),'Microbatch '+p.microbatches.join(' / '),
+     p.shard_probe?.splits?.length&&('Compared '+p.shard_probe.splits.length+' shard layouts'),
+     probeReasons[p.selection_reason],p.shard_probe?.timed_out&&'Probe reached its time budget',
+     Number.isFinite(p.images_s)&&('Probe '+fmt(p.images_s)+' samples/s'),
+     Number.isFinite(p.root_wait_s)&&('Coordinator wait '+fmt(p.root_wait_s,3)+' s'),target].filter(Boolean).join(' · ')
+  : ['Measuring candidate layouts before training.',target].filter(Boolean).join(' ');
+el('config').textContent=[d.setup.model_class||c.workload?.factory||c.model?.factory,c.seed!=null&&('Seed '+c.seed),c.loader_workers!=null&&('DataLoader workers per node '+c.loader_workers)].filter(Boolean).join(' · ');
 el('link-title').hidden=!c.latency?.length;
 el('links').textContent=(c.latency||[]).map(m=>m.node+' · Median '+fmt(m.median_ms,3)+' ms · P95 '+fmt(m.p95_ms,3)+' ms · '+m.replies+'/'+m.sent+' Response').join(', ');
 el('milestones').hidden=!d.milestones.length;
 fill('points',d.milestones.map(p=>[p.images,fmt(p.segment_s),fmt(p.train_s),fmt(p.train_loss,5)]));
 el('shard-label').textContent=c.mode==='script'?'Shard weights':'Shards per update';
 const latestPlan=events.filter(e=>e.active).at(-1);
+const balance=d.balance||[], recovery=d.recovery||[];
+const decision=balance.findLast(e=>e.next_shards);
+el('balance').hidden=!balance.length;
+el('balance-summary').textContent=decision
+  ? [decision.action,decision.reason,decision.before&&('Coordinator wait '+fmt(decision.before.coordinator_wait,3)+' s'),
+     decision.after&&('After '+fmt(decision.after.coordinator_wait,3)+' s')].filter(Boolean).join(' · ')
+  : 'Observing memory warning duration and frequency.';
+fill('balance-events',balance.slice().reverse().map(e=>[e.after_step,e.next_sample,e.action,e.next_shards?.join(' / '),
+  e.next_microbatches?.join(' / '),e.rank!=null?(c.names?.[e.rank]||('Rank '+e.rank))+' '+fmt(e.peak*100,1)+'%':'']));
+el('durable').hidden=d.checkpoint?.cursor==null&&!recovery.length;
+el('durable-cursor').textContent=['Last completed sample '+(last.images??0),'Verified checkpoint '+(d.checkpoint?.cursor??'—')].join(' · ');
+fill('recovery-events',recovery.slice().reverse().map(e=>[e.action,e.cursor,e.previous_cursor,e.reason]));
 const names=latestPlan?.active||c.names||[], hw=[...m];if(trial)hw.push(trial.candidate_identity);
-fill('nodes',names.map((name,i)=>[name,(latestPlan?.shards||p.shards||last.shards||c.initial_shards||[])[i],c.mode==='script'?'Set by the script':(latestPlan?.micro||p.microbatches||last.micro||c.initial_micro||[])[i],hw[i]?.hardware?.chip,hw[i]?.physical_bytes?fmt(hw[i].physical_bytes/2**30,0)+' GiB':'—',last.names&&last.names[i]!==name?'—':fmt(last.ranks?.[i]?.gradient_delivery_s,3)]));
-fill('trials',d.trials.map(t=>[t.shards.join(' / '),t.microbatches.join(' / '),t.replicates,fmt(t.images_s),fmt(t.root_wait_s,3)]));
+fill('nodes',names.map((name,i)=>[name,(latestPlan?.shards||last.shards||p.shards||c.initial_shards||[])[i],c.mode==='script'?'Set by the script':(latestPlan?.micro||last.micro||p.microbatches||c.initial_micro||[])[i],hw[i]?.hardware?.chip,hw[i]?.physical_bytes?fmt(hw[i].physical_bytes/2**30,0)+' GiB':'—',last.names&&last.names[i]!==name?'—':fmt(last.ranks?.[i]?.gradient_delivery_s,3)]));
+el('probe-trials').hidden=!d.trials.length;
+fill('trials',d.trials.map(t=>[t.shards.join(' / '),t.microbatches.join(' / '),
+ t.physical_used_fraction?.map(value=>fmt(value*100,1)+'%').join(' / '),
+ t.max_physical_used_fraction?.map(value=>fmt(value*100,1)+'%').join(' / '),
+ fmt(t.arrival_gap_s,3),fmt(t.root_wait_s,3),t.window_images_s?.map(value=>fmt(value)).join(' / ')||fmt(t.images_s)]));
 fill('steps',d.steps.slice().reverse().map(s=>[s.step,s.images??s.batch_images,fmt(s.step_s),fmt(s.images_s),fmt(s.loss,5)]));
 }catch(e){el('status').textContent='Monitoring connection unavailable'}finally{setTimeout(refresh,4000)}}refresh();
 </script></html>

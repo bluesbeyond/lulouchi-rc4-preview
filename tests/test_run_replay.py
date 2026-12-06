@@ -83,13 +83,14 @@ def prepared_fixture_job(folder):
         def close(self):
             pass
 
-    def fit(group, cfg, store, run_dir, detect):
+    def fit(group, cfg, store, run_dir, detect, *, resume=False):
         wait_for_archive(run_dir, worker_error=True)
         store.append("steps", dict(step=1, images=4, loss=.5))
         return dict(steps=1, images=4)
 
     fixed_training = ModuleType("lulouchi.fixed_training")
     fixed_training.ActiveGroup = FixtureGroup
+    fixed_training.ResourceGuardError = RuntimeError
     preflight = ModuleType("lulouchi.train_preflight")
     preflight.check = lambda *args, **kwargs: None
     false_hardware = {"torch": ModuleType("torch"), "lulouchi.fixed_training": fixed_training,
@@ -206,7 +207,11 @@ class RunReplayTests(unittest.TestCase):
         project.record("env", key="fixture", nodes={name: dict(python=sys.executable)
                                                     for name in ("local", worker["name"])})
         identity = session.configuration(project)["identity"]
-        project.record("plan", identity=identity, qualification={}, shards=[2, 2], microbatches=[2, 2])
+        probe_run = self.root / "probe"
+        session.watch(project.path, project.state, probe_run)
+        project.record("plan", identity=identity, qualification={}, shards=[2, 2], microbatches=[2, 2],
+                       probe_run=str(probe_run),
+                       replicates=3, shard_probe=dict(splits=[[2, 2], [3, 1]]))
 
         def run_prepared(argv, **kwargs):
             self.assertEqual(argv[1:5], ["-B", "-m", "lulouchi.core.job", "fit"])

@@ -584,10 +584,11 @@ h3 {
 .instrument:nth-child(3) {border-left-color:#9971b0}
 .instrument:nth-child(4) {border-left-color:var(--orange)}
 @media(min-width:1150px){.instrument-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.probe-panel { margin-bottom:14px }
+.probe-panel { margin-bottom:14px; border-top:3px solid var(--green) }
 .probe-table { overflow-x:auto }
 .probe-table table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums }
 .probe-table th,.probe-table td { padding:7px 10px; text-align:left; white-space:nowrap; border-bottom:1px solid var(--edge) }
+.probe-table tr[data-selected] { background:#e8f4ef; font-weight:600 }
 </style>
 </head>
 <body>
@@ -595,16 +596,17 @@ h3 {
 <main>
 <div class="intro"><div><h1>Resource pool</h1><p id="cadence">Waiting for the first resource snapshot</p></div><button type="button" id="refresh" class="refresh">Refresh now</button></div>
 <p id="alert" class="alert" role="status" hidden></p>
+<section id="probe-panel" class="panel probe-panel" hidden>
+<div class="titlebar"><h2>Required shard probe</h2><span class="sub" id="probe-status" role="status"></span></div>
+<p id="probe-recommendation" class="sub"></p>
+<p id="probe-target" class="sub" hidden></p>
+<div class="probe-table" id="probe-table" hidden><table><thead><tr><th>Plan</th><th>Shards by node</th><th>Microbatches by node</th><th>Mean peak physical use</th><th>Highest observed use</th><th>Arrival gap (s)</th><th>Coordinator wait (s)</th><th>Samples/s by window</th></tr></thead><tbody id="probe-candidates"></tbody></table></div>
+</section>
 <section class="cards" aria-label="Resource overview">
 <article class="kpi primary"><div class="card-label">Unified memory</div><div class="card-value"><span id="mem-value">—</span><span class="unit">GiB</span></div><p id="mem-note" class="card-note">Online nodes combined</p></article>
 <article class="kpi"><div class="card-label">Estimated available</div><div class="card-value"><span id="avail-value">—</span><span class="unit">GiB</span></div><p id="avail-note" class="card-note">Waiting for a memory sample</p></article>
 <article class="kpi"><div class="card-label">GPU utilization</div><div class="card-value"><span id="gpu-value">—</span><span class="unit">%</span></div><p id="gpu-note" class="card-note">Waiting for a GPU sample</p></article>
 <article class="kpi"><div class="card-label">Online nodes</div><div class="card-value"><span id="online-value">—</span><span class="unit" id="enrolled">nodes</span></div><p id="online-note" class="card-note">Waiting for node status</p></article>
-</section>
-<section id="probe-panel" class="panel probe-panel" hidden>
-<div class="titlebar"><h2>Workload probe</h2><span class="sub" id="probe-status"></span></div>
-<p id="probe-recommendation" class="sub"></p>
-<div class="probe-table" id="probe-table" hidden><table><thead><tr><th>Shards by node</th><th>Microbatches by node</th><th>Timed updates</th><th>Samples/s</th><th>Coordinator wait (s/step)</th></tr></thead><tbody id="probe-candidates"></tbody></table></div>
 </section>
 <div class="columns">
 <div class="stack">
@@ -731,7 +733,8 @@ function renderDetail(){
   if(!n){root.append(tag('p','No nodes registered','placeholder'));return;}
   const head=tag('div',null,'focus-header');head.append(tag('h3',getNames(n)),tag('p',n.chip||'Chip information unavailable','sub'));root.append(head);
   if(n.error)root.append(tag('p',n.error,'error-text'));
-  if(n.mps_error)root.append(tag('p','MPS · '+n.mps_error,'error-text'));
+  if(n.training_env_error)root.append(tag('p','Training environment · '+n.training_env_error,'error-text'));
+  if(n.mps_error)root.append(tag('p','MPS self-test · '+n.mps_error,'error-text'));
   if(!n.online)root.append(tag('p','No current sample · Last seen '+when(n.last_seen),'sub'));
   const live = v => n.online?v:null;
   root.append(detailGroup('Memory and compute',[
@@ -750,7 +753,10 @@ function renderDetail(){
   root.append(detailGroup('Connection and environment',[
     ['Host',n.host],['Address',addresses],['Interface',n.iface],['Receive / send',rate(live(n.rx_bps))+' / '+rate(live(n.tx_bps))],
     ['Role',({local:'Local',controller:'Coordinator',worker:'Worker',remote:'Remote node'})[n.role] || n.role],
-    ['MPS',n.mps_ready===true?'Ready':n.mps_ready===false?'Not ready':'Awaiting probe'],
+    ['Resource connection',n.online?'Online':'Offline'],
+    ['Python source',n.interpreter_source],
+    ['Training environment',n.training_env_ready===true?'PyTorch imported':n.training_env_ready===false?'PyTorch import failed':'Awaiting check'],
+    ['MPS self-test',n.mps_ready===true?'Passed':n.mps_ready===false?'Failed':n.training_env_ready===false?'Blocked by training environment':'Awaiting check'],
     ['Neural Engine',(n.ane_present===true?'Hardware detected':'Unknown')+' · Utilization unavailable'],
     ['PyTorch / macOS',(n.torch_version||'—')+' / '+(n.os_version||'—')],['Last seen',when(n.last_seen)]]));
 }
@@ -873,22 +879,48 @@ function showStatus(){
 }
 let allocationKey, savingAllocation=false;
 async function renderProbe(signal){
-  const panel=$('probe-panel'), statuses={pending:'Waiting for the probe',starting:'Preflight in progress',running:'Measuring',complete:'Measurement complete',failed:'Measurement interrupted',stale:'The pool configuration changed. Run the probe again.'};
+  const panel=$('probe-panel'), statuses={pending:'Required before fit',starting:'Preflight in progress',running:'Measuring shard layouts',complete:'Shard measurements recorded',failed:'Probe failed. Check the logs before fitting.',stale:'The pool configuration changed. Run the probe again.'};
   try{
     const response=await fetch('/api/probe',{cache:'no-store',signal});
     const data=response.ok?await response.json():null;
     panel.hidden=!data;if(!data)return;
     field('probe-status',[statuses[data.phase],data.updated_at?when(data.updated_at):null].filter(Boolean).join(' · '));
-    const order=data.recommendation||data.candidates[0];
+    const order=data.recommendation||data.candidates[0]||data.planned?.[0];
     const ranks=order?.shards.map((_,index)=>index?'Worker '+index:'Coordinator').join(' / ');
     const selected=data.recommendation;
+    const reasons={retained_start:'The alternatives did not beat the starting layout by the required margin',
+      repeatable_gain:'The selected layout exceeded the required gain across windows',
+      measured_throughput:'The selected layout had the highest measured throughput',
+      memory_and_arrival:'The selected layout had the closest gradient arrivals among layouts near the memory target',
+      throughput_outside_target:'No measured layout met the memory target tolerance. This layout had the highest measured throughput'};
+    const key=row=>row.shards.join('/')+'|'+row.microbatches.join('/');
+    const measured=new Map(data.candidates.map(row=>[key(row),row]));
+    const layouts=new Map((data.planned||[]).map(row=>[key(row),row]));
+    for(const [id,row] of measured)layouts.set(id,row);
+    const current=selected?key(selected):null;
+    const start=data.candidates[0];
+    const comparison=selected&&start&&key(start)!==current
+      ? ' Starting layout → selected · '+fmt(start.images_s,2)+' → '+fmt(selected.images_s,2)
+        +' samples/s · Coordinator wait '+fmt(start.root_wait_s,3)+' → '+fmt(selected.root_wait_s,3)+' s.'
+      : '';
     field('probe-recommendation',selected
-      ? 'Recommended shards '+selected.shards.join(' / ')+' · Microbatch '+selected.microbatches.join(' / ')+' · '+ranks
-      : ranks?'Node order: '+ranks:'');
-    $('probe-table').hidden=!data.candidates.length;
-    $('probe-candidates').replaceChildren(...data.candidates.map(row=>{
+      ? ['Selected shards '+selected.shards.join(' / '),'Microbatch '+selected.microbatches.join(' / '),ranks,
+         selected.compared_layouts&&('Compared '+selected.compared_layouts+' shard layouts'),
+         selected.timed_out&&'Probe stopped at its time budget',reasons[selected.selection_reason],comparison].filter(Boolean).join(' · ')
+      : ['Run lulouchi prepare probe for this job before starting training.',ranks].filter(Boolean).join(' '));
+    const target=data.physical_memory_target;
+    $('probe-target').hidden=!Number.isFinite(target);
+    field('probe-target',Number.isFinite(target)?'Physical memory target per node '+fmt(target*100,0)+'%':'');
+    $('probe-table').hidden=!layouts.size;
+    $('probe-candidates').replaceChildren(...Array.from(layouts,([id,row])=>{
       const record=tag('tr');
-      record.append(...[row.shards.join(' / '),row.microbatches.join(' / '),listValue(row.replicates),fmt(row.images_s,3),fmt(row.root_wait_s,3)].map(value=>tag('td',value)));
+      if(id===current)record.dataset.selected='';
+      const status=id===current?'Selected':measured.has(id)?'Measured':data.phase==='complete'?'Unmeasured':'Pending';
+      const memory=row.physical_used_fraction?.map(value=>fmt(value*100,1)+'%').join(' / ');
+      const peak=row.max_physical_used_fraction?.map(value=>fmt(value*100,1)+'%').join(' / ');
+      const rates=row.window_images_s?.map(value=>fmt(value,2)).join(' / ');
+      record.append(...[status,row.shards.join(' / '),row.microbatches.join(' / '),memory||'—',peak||'—',
+        fmt(row.arrival_gap_s,3),fmt(row.root_wait_s,3),rates||fmt(row.images_s,2)].map(value=>tag('td',value)));
       return record;
     }));
   }catch{panel.hidden=true}
@@ -925,15 +957,15 @@ async function allocations(){
 async function refresh(){
   if(loading)return;loading=true;$('refresh').disabled=true;
   const cancel=new AbortController(),timeout=setTimeout(()=>cancel.abort(),9000);
+  const probe=renderProbe(cancel.signal);
   try{
     const res=await fetch('/api/resources',{cache:'no-store',signal:cancel.signal});
     if(!res.ok)throw Error('HTTP '+res.status);
     const data=await res.json();
     if(!finite(data.sampled_at)||!data.summary||!Array.isArray(data.nodes))throw Error('Unexpected snapshot format');
     snapshot=data;requestError='';void allocations();summaryView();renderNodes();renderDetail();drawCharts();renderEvents();
-    await renderProbe(cancel.signal);
   }catch(e){requestError='Could not load the resource snapshot · '+(e.name==='AbortError'?'Connection timed out':String(e.message||e));}
-  finally{showStatus();clearTimeout(timeout);loading=false;$('refresh').disabled=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,5000);}
+  finally{await probe;showStatus();clearTimeout(timeout);loading=false;$('refresh').disabled=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,5000);}
 }
 $('scope').addEventListener('change',event=>{
   chartScope=event.target.value;if(chartScope){focus=chartScope;renderNodes();renderDetail();}drawCharts();

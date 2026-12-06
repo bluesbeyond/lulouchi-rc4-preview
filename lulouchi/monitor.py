@@ -17,17 +17,33 @@ from .ssh import ssh_args
 ROOT = Path(__file__).parent
 PROBE = ROOT / "resource_probe.py"
 PERIOD = 5
-CAPS = ("caps_checked", "mps_ready", "working_set", "torch_version", "mps_error", "ane_present")
+CAPS = ("caps_checked", "training_env_ready", "training_env_error", "mps_checked", "mps_ready",
+        "working_set", "torch_version", "mps_error", "ane_present")
 POWER = ("cpu_watts", "gpu_watts", "ane_watts")
 TEMPERATURE = ("cpu_temp_c", "gpu_temp_c")
 TREND = (*POWER, *TEMPERATURE, "thermal_pressure", "memory_total", "memory_available", "cpu_pct", "gpu_pct", "rx_bps", "tx_bps", "online")
 
 
 def inventory(path):
-    workers = read_config(path,all_workers=True)["cluster"]["workers"]
-    nodes = {"local": {"host": "localhost", "python": sys.executable}}
+    config = read_config(path, all_workers=True)
+    workers = config["cluster"]["workers"]
+    prepared = {}
+    if "prepare" in config:
+        from .prepare.project import Project
+        try:
+            prepared = Project(path).record_for("env")["nodes"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    local = prepared.get("local", {}).get("python")
+    nodes = {"local": {"host": "localhost", "python": local or sys.executable,
+                       "interpreter_source": "Prepared training environment" if local else "Monitor interpreter"}}
     for entry in workers:
         worker = {"python": "/usr/bin/python3", **entry}
+        python = prepared.get(worker.get("name") or worker["host"], {}).get("python")
+        if python:
+            worker.update(python=python, interpreter_source="Prepared training environment")
+        else:
+            worker["interpreter_source"] = "Configured interpreter" if "python" in entry else "System Python"
         ssh_args(worker)
         if not worker["python"].startswith("/"):
             raise ValueError("Use an absolute path for the remote Python interpreter")
@@ -126,7 +142,7 @@ class ResourceProfiler:
             return
         self.error = None
         for key in tuple(self.rows):
-            if key != "local" and self.config.get(key) != config.get(key):
+            if self.config.get(key) != config.get(key):
                 self.rows.pop(key)
                 if future := self.jobs.pop(key, None):
                     future.cancel()
@@ -160,6 +176,7 @@ class ResourceProfiler:
             data = {k: v for k, v in raw.items() if k not in ("mono", "ticks", "rx_bytes", "tx_bytes")}
             data.update(id=ident, name=node.get("name") or raw.get("name") or node["host"],
                         host=node["host"], online=online, last_seen=row.get("seen"), error=row.get("error"),
+                        interpreter_source=node.get("interpreter_source"),
                         role="controller" if key == "local" else "worker")
             stamp = data.get("power_sample_at")
             if stamp is not None and not -2 <= now - stamp < 15:

@@ -30,6 +30,8 @@ The case computes exact integer counts on the CPU. The adapter checks the result
 
 ## Step 3. Compare and run
 
+Watch the GPU sensor and macOS thermal pressure on each rank while comparing larger segmentation microbatches and during the epoch. Give a laptop worker clear airflow before loading it. [Heat and ventilation guidance](01-commands.md#heat-and-ventilation-under-sustained-mps-load)
+
 ~~~sh
 mkdir -p "$LAB/coco-seg"
 python - <<'PY'

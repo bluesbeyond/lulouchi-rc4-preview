@@ -56,6 +56,8 @@ The case qualification separately replayed the native criterion on captured real
 
 ## Step 3. Complete a verified epoch
 
+The verified epoch can run for several hours. Check each Mac's thermal pressure and GPU temperature at the start and during training. Keep ventilation clear throughout the epoch and validation. [Heat and ventilation guidance](01-commands.md#heat-and-ventilation-under-sustained-mps-load)
+
 Use the tested shards and microbatches. The Group A example below used area-aware sizing because DETR's original augmentation produces different padded image shapes. Run with a fresh `--out` directory. The reference effective batch here is 128.
 
 ~~~sh

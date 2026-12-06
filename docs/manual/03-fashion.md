@@ -20,6 +20,8 @@ Expect 60,000 training and 10,000 test examples. For a node-local pair, stage th
 
 ## Step 2. Compare the same effective batch
 
+When raising the physical microbatch for a higher-load probe, check the GPU temperature trend and compare only runs with similar thermal pressure. [Heat and ventilation guidance](01-commands.md#heat-and-ventilation-under-sustained-mps-load)
+
 ~~~sh
 mkdir -p "$LAB/fashion"
 printf '%s\n' '[{"batch":64,"micro":64,"shares":[64],"align_micro":false}]' > "$LAB/fashion/solo.json"

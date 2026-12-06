@@ -307,11 +307,13 @@ def collect(peer, capability=False):
     data.update(optional(lambda: die_temperatures(data["chip"])) or {})
     if capability:
         data["caps_checked"] = True
+        data.update(training_env_ready=False, mps_checked=False)
         ane = optional(lambda: plistlib.loads(run("/usr/sbin/ioreg", "-a", "-r", "-n", "ane0", "-d", "1")))
         data["ane_present"] = True if ane else None
         try:
             import torch
-            data.update(torch_version=str(torch.__version__), mps_ready=False)
+            data.update(torch_version=str(torch.__version__), training_env_ready=True,
+                        mps_checked=True, mps_ready=False)
             if torch.backends.mps.is_available():
                 torch.ones(1, device="mps").item()
                 data["mps_ready"] = True
@@ -319,7 +321,8 @@ def collect(peer, capability=False):
                 if recommended:
                     data["working_set"] = recommended()
         except Exception as error:
-            data["mps_error"] = str(error)[:250]
+            field = "mps_error" if data["training_env_ready"] else "training_env_error"
+            data[field] = str(error)[:250]
     return data
 
 
@@ -327,10 +330,12 @@ if __name__ == "__main__":
     if sys.argv[2] == "stream":
         interval = float(sys.argv[3])
         parent = os.getppid()
+        first = True
         try:
             while os.getppid() == parent and parent != 1:
                 started = time.monotonic()
-                row = collect(sys.argv[1])
+                row = collect(sys.argv[1], capability=first)
+                first = False
                 if len(sys.argv) > 4:
                     row["observed_app"] = sys.argv[4]
                     row["app_processes"] = optional(lambda: app_processes(sys.argv[4]))

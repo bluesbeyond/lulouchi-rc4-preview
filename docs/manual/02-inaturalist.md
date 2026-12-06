@@ -25,7 +25,9 @@ python "$INAT_TOOLS/prepare_case.py" configure --workspace "$SHARED" --base-pyth
 
 `job-single.json` uses the generated `workload/model.py` and the JPEGs under `prefix/`. After the single run, Step 5 shows how to reuse the verified prefix for two Macs. Chapter 7 uses two worker arguments and generates the three-Mac and elastic jobs.
 
-## Step 3. Prepare, probe and run
+## Step 3. Qualify the shard plan before fitting
+
+The short probe is required for a prepared multi-Mac fit. Run it on the exact workload and devices that will train together, then read the measured selection before starting the fit. A shard is a rank's share of one optimizer update. Its physical microbatch is the number of samples it processes in one forward and backward pass. Change these independently while keeping the total samples per update fixed. The selected layout and its measured alternatives travel into the run. A failed new probe blocks a fresh fit until a matching probe completes.
 
 ~~~sh
 cfg=job-single.json
@@ -33,8 +35,8 @@ mode=single
 lulouchi prepare sync "$cfg"
 lulouchi prepare env "$cfg" --wheel "$WHEEL" --requirements "$LOCK"
 lulouchi prepare probe "$cfg" --run-dir "runs/$mode-probe"
-lulouchi train fit "$cfg" --run-dir "runs/$mode-fit"
 python "$INAT_TOOLS/inspect_run.py" probe "runs/$mode-probe" --html "receipts/$mode-probe.html"
+lulouchi train fit "$cfg" --run-dir "runs/$mode-fit"
 python "$INAT_TOOLS/inspect_run.py" fixed "runs/$mode-fit"
 ~~~
 
@@ -70,13 +72,26 @@ python "$INAT_TOOLS/prepare_case.py" configure --workspace "$SHARED" --base-pyth
 
 lulouchi prepare sync job-pair.json
 lulouchi prepare env job-pair.json --wheel "$WHEEL" --requirements "$LOCK"
+# Open the resource monitor in a second terminal before this required probe.
 lulouchi prepare probe job-pair.json --run-dir runs/pair-probe
 lulouchi train fit job-pair.json --run-dir runs/pair-fit
 python "$INAT_TOOLS/inspect_run.py" fixed runs/pair-fit
 lulouchi train monitor --run-dir runs/pair-fit --mode replay
 ~~~
 
-`prepare sync` verifies the literal bridge route, then stages the workload code and the same data on each Mac. `prepare env` checks that the base Python versions match. The short probe selects a starting plan from the measured candidates. Check the resulting plan and confirm the run reaches 128 images and 16 updates. If the environment is already installed, the matching wheel and dependency lock can reuse it.
+`prepare sync` verifies the literal bridge route, then stages the workload code and the same data on each Mac. `prepare env` checks that the base Python versions match. The monitor uses the interpreters recorded by preparation. Check the connection, Python environment and real MPS self-test for each rank before running the probe.
+
+~~~sh
+python -m lulouchi monitor job-pair.json --port 8791
+~~~
+
+Open the [resource pool](http://127.0.0.1:8791/) and watch **Choose shards with a short probe**. The panel shows the planned layouts, followed by measured memory use, gradient arrival gap, coordinator wait and throughput. Check the selected split and physical microbatches before starting the fit. The [training view](http://127.0.0.1:8794/training) carries the measured layout into the job. For the tutorial, confirm 128 committed images and 16 updates.
+
+For a performance run, open the resource monitor before probing and follow the [full-epoch qualification procedure](acceptance.md#qualify-the-full-epoch-layout). It targets about 60% of each Mac's unified memory and measures two windows with the same effective batch. Retune until each rank's mean physical peak is in the target band, then check arrival spread and coordinator wait. Repeat qualification after swapping coordinators. Use a matched single-Mac epoch when reporting a speedup. [RC5 measured layouts and full-epoch results](appendix.md#rc5-inaturalist-full-epochs)
+
+For a 500,000-image fit, record each node's starting thermal pressure and the peak internal GPU sensor reading when available. Check the temperature trend during long runs, particularly if a laptop joins the pool. [Heat and ventilation guidance](01-commands.md#heat-and-ventilation-under-sustained-mps-load)
+
+Multi-Mac `train fit` requires a matching, completed `prepare probe`. Compare distinct shard layouts with the same effective batch. If the batch contains just one sample per active rank, there is only one legal layout and the probe measures it. A change to the worker, data, software or run configuration requires requalification. The tutorial can continue directly after the probe. For a performance claim, complete the four full runs in the [acceptance procedure](acceptance.md#compare-full-epochs).
 
 ## Group A setup acceptance on two physical Macs
 
