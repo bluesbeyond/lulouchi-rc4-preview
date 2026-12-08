@@ -21,15 +21,17 @@ Lulouchi puts machine configuration and coordination in one place. Wrap your exi
 
 The percentages compare elapsed time with the fastest measured single Mac unless marked **vs pair**. Each three-Mac run uses the same coordinator as its pair. COCO used an RC4-derived test build. Its three-Mac mIoU was 34.80%, down 4.46 percentage points from the pair. Each workload page lists the run settings, timing boundaries and quality results.
 
-## Additional experiments
+## What the examples exercise
 
-| Workload or drill | What we measured |
-| --- | --- |
-| [DETR-R50 on COCO](docs/manual/05-detr.md) | A matched 512-image test went from **88.65 s** on one Mac to **69.12 s** on two, with **1.36×** training throughput. The pair also completed a separate 118,287-image epoch and validated on 5,000 images. |
-| [YOLOS-Ti on COCO](docs/manual/06-vit.md) | A matched 256-image test went from **25.40 s** on one Mac to **18.89 s** on two, with **1.60×** training throughput. The pair also completed a separate 118,287-image epoch and validated on 5,000 images. |
-| [FashionMNIST](docs/manual/03-fashion.md) | A full epoch at effective batch 64 took about **3 s** on the faster single Mac and more than **27 s** on the pair. |
-| [iNaturalist setup check](docs/manual/02-inaturalist.md#group-a-setup-acceptance-on-two-physical-macs) | The 128-image tutorial committed all 16 updates on both configurations. Its training window was **2.47 s** on one Mac and **26.84 s** on two. |
-| [Checkpoint recovery](docs/manual/08-recovery.md#rc5-physical-run-evidence) | After a worker-link interruption, a two-Mac fit reopened at its verified checkpoint and committed all 128 samples with a contiguous sample ledger. |
+| Example | Training path | Measured outcome |
+| --- | --- | --- |
+| [FashionMNIST](docs/manual/03-fashion.md) | Learn the standard PyTorch workflow with the Quickstart MLP, cross-entropy loss and SGD. | The small batch-64 workload completed a full epoch on one and two Macs. It took about **3 s** on the faster single Mac and more than **27 s** on the pair. Use it to learn setup, execution and replay. |
+| [iNaturalist · ResNet-50](docs/manual/inaturalist-resnet50-results.md) | Train a residual CNN with native BatchNorm for large-scale image classification. | Complete 500,000-image epochs on one, two and three Macs, with verified sample coverage and checkpoint publication. |
+| [COCO · LR-ASPP](docs/manual/coco-fixed-pool-results.md) | Train a convolutional semantic segmenter and verify the exact valid-pixel denominator of its masked loss. | Complete 92,518-image epochs on all three topologies. Three Macs saved time and had lower validation mIoU than the matched pair. |
+| [DETR-R50 on COCO](docs/manual/05-detr.md) | Exercise a Transformer encoder and decoder on ResNet-50 features, with object queries and native Hungarian matching. | A matched 512-image test went from **88.65 s** on one Mac to **69.12 s** on two, with **1.36×** training throughput. The pair separately completed a 118,287-image epoch and evaluated 5,000 validation images. |
+| [YOLOS-Ti on COCO](docs/manual/06-vit.md) | Train a Vision Transformer for object detection. The DeiT-Tiny model uses image patch tokens and learned detection tokens. [Original YOLOS paper](https://arxiv.org/abs/2106.00666) | A matched 256-image test went from **25.40 s** on one Mac to **18.89 s** on two, with **1.60×** training throughput. The pair separately completed a 118,287-image epoch and evaluated 5,000 validation images. |
+
+The 128-image [iNaturalist setup check](docs/manual/02-inaturalist.md#group-a-setup-acceptance-on-two-physical-macs) completed all 16 updates in 2.47 s of training on one Mac and 26.84 s on two. In a separate [checkpoint recovery drill](docs/manual/08-recovery.md#rc5-physical-run-evidence), a two-Mac fit reopened after a worker-link interruption and committed all 128 samples with a contiguous sample ledger.
 
 [Benchmark methods and records](docs/manual/appendix.md) · [Independent acceptance procedure](docs/manual/acceptance.md)
 
