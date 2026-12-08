@@ -1,0 +1,3515 @@
+{
+  "benchmark_date": "2026-12-08",
+  "source": "v0.7.0rc4 with test-build planner and telemetry changes",
+  "python": "3.11.9",
+  "memory_target_fraction": 0.6,
+  "validation_images": 256,
+  "startup_physical_gib": [
+    29.04,
+    15.44,
+    33.24
+  ],
+  "audit": {
+    "initial_model_sha256": "91f054803ca69287411435a8aaeed4dda698609290d7c958458d8600ce98e96a",
+    "manifest_sha256": "31508480f4142d11f3d991440e57374ede981c3c60b805213190ecc81add7161",
+    "torch": "2.7.1",
+    "seed": 42,
+    "sample_order_sha256": "9d798ee39aa9853accdbdcb986e36cfe5fdfa88937116ca06e5ffb2db149fb2c",
+    "validation_ids_sha256": "9b2c513d09e325f41b9346d50913b23a7ee1c063f2fcb72c7de1f62d283f1648",
+    "effective_batch": 8192,
+    "units_per_update": [
+      409407725,
+      409332963,
+      409207258,
+      409274771,
+      409321392,
+      409266291,
+      409293330,
+      409503976,
+      409478637,
+      409386500,
+      409462059,
+      120201422
+    ],
+    "runs": {
+      "m3_ultra_single": {
+        "images": 92518,
+        "updates": 12,
+        "pixel_units": 4623136324
+      },
+      "m2_ultra_single": {
+        "images": 92518,
+        "updates": 12,
+        "pixel_units": 4623136324
+      },
+      "m3_ultra_pair": {
+        "images": 92518,
+        "updates": 12,
+        "pixel_units": 4623136324
+      },
+      "m3_ultra_three": {
+        "images": 92518,
+        "updates": 12,
+        "pixel_units": 4623136324
+      }
+    }
+  },
+  "three_mac_probes": {
+    "load60-three-initial": [
+      {
+        "plan": {
+          "batch": 5632,
+          "shares": [
+            2176,
+            2560,
+            896
+          ],
+          "micro": [
+            1536,
+            704,
+            144
+          ]
+        },
+        "train_images": 33792,
+        "updates": 6,
+        "measured_updates": 4,
+        "images_s": 692.0561507391963,
+        "sync_wait_ms": 652.3901565005872,
+        "gradient_merge_ms": 197.1264997500839,
+        "weight_pack_ms": 50.16770850033936,
+        "median_step_ms": 7802.083457998378,
+        "wait_seconds": 2.6095606260023487,
+        "merge_seconds": 0.7885059990003356,
+        "ranks": [
+          {
+            "chip": "Apple M3 Ultra",
+            "physical_gib": 512.0,
+            "median_sampled_peak_gib": 221.15987396240234,
+            "max_sampled_peak_gib": 222.0643768310547,
+            "median_fraction": 0.4319528788328171,
+            "max_fraction": 0.4337194859981537,
+            "peak_driver_gib": 192.14308166503906,
+            "forward_ms": 2881.3321769985123,
+            "backward_ms": 3028.07589574968,
+            "loader_ms": 1271.7988650001644,
+            "arrival_ms": 7214.016395499129,
+            "send_ms": 0.0,
+            "return_ms": 0.0,
+            "idle_after_delivery_ms": 652.3242087505423,
+            "tx_gib": 0.0,
+            "rx_gib": 0.0,
+            "last_updates": 0
+          },
+          {
+            "chip": "Apple M2 Ultra",
+            "physical_gib": 192.0,
+            "median_sampled_peak_gib": 110.58028411865236,
+            "max_sampled_peak_gib": 115.41403198242188,
+            "median_fraction": 0.5759389797846477,
+            "max_fraction": 0.6011147499084473,
+            "peak_driver_gib": 93.21060180664062,
+            "forward_ms": 2177.530604749336,
+            "backward_ms": 3729.7877497476293,
+            "loader_ms": 1475.7466882365406,
+            "arrival_ms": 7866.340604249672,
+            "send_ms": 84.22175049963698,
+            "return_ms": 97.38494799876207,
+            "idle_after_delivery_ms": 0.0,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.0485367588698864,
+            "last_updates": 4
+          },
+          {
+            "chip": "Apple M2 Max",
+            "physical_gib": 96.0,
+            "median_sampled_peak_gib": 50.73900604248047,
+            "max_sampled_peak_gib": 50.86927795410157,
+            "median_fraction": 0.5285313129425049,
+            "max_fraction": 0.5298883120218914,
+            "peak_driver_gib": 13.46417236328125,
+            "forward_ms": 1111.6830519977157,
+            "backward_ms": 2412.3812922498473,
+            "loader_ms": 666.193448746526,
+            "arrival_ms": 5096.318947749751,
+            "send_ms": 77.8003545010506,
+            "return_ms": 310.90143749952404,
+            "idle_after_delivery_ms": 2770.021656499921,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.04853765293955803,
+            "last_updates": 0
+          }
+        ]
+      }
+    ],
+    "load60-three-rebalanced": [
+      {
+        "plan": {
+          "batch": 5632,
+          "shares": [
+            2288,
+            2112,
+            1232
+          ],
+          "micro": [
+            1792,
+            704,
+            192
+          ]
+        },
+        "train_images": 39424,
+        "updates": 7,
+        "measured_updates": 5,
+        "images_s": 869.6462353682119,
+        "sync_wait_ms": 39.6539663997828,
+        "gradient_merge_ms": 154.31084179945174,
+        "weight_pack_ms": 35.213791400019545,
+        "median_step_ms": 6291.000542001711,
+        "wait_seconds": 0.19826983199891401,
+        "merge_seconds": 0.7715542089972587,
+        "ranks": [
+          {
+            "chip": "Apple M3 Ultra",
+            "physical_gib": 512.0,
+            "median_sampled_peak_gib": 230.1153106689453,
+            "max_sampled_peak_gib": 230.5787811279297,
+            "median_fraction": 0.4494439661502838,
+            "max_fraction": 0.45034918189048767,
+            "peak_driver_gib": 202.56532287597656,
+            "forward_ms": 2320.373957798438,
+            "backward_ms": 3148.737633001292,
+            "loader_ms": 668.9586077998683,
+            "arrival_ms": 6224.176975400042,
+            "send_ms": 0.0,
+            "return_ms": 0.0,
+            "idle_after_delivery_ms": 39.60004159962409,
+            "tx_gib": 0.0,
+            "rx_gib": 0.0,
+            "last_updates": 2
+          },
+          {
+            "chip": "Apple M2 Ultra",
+            "physical_gib": 192.0,
+            "median_sampled_peak_gib": 83.230224609375,
+            "max_sampled_peak_gib": 86.52738952636719,
+            "median_fraction": 0.4334907531738281,
+            "max_fraction": 0.4506634871164958,
+            "peak_driver_gib": 62.63905334472656,
+            "forward_ms": 1538.906982820481,
+            "backward_ms": 3028.8568913994823,
+            "loader_ms": 555.6571752065793,
+            "arrival_ms": 5638.736700199661,
+            "send_ms": 76.72020819954923,
+            "return_ms": 235.33630859965342,
+            "idle_after_delivery_ms": 625.0403168000048,
+            "tx_gib": 0.06064911838620901,
+            "rx_gib": 0.060670278035104275,
+            "last_updates": 0
+          },
+          {
+            "chip": "Apple M2 Max",
+            "physical_gib": 96.0,
+            "median_sampled_peak_gib": 57.51174926757813,
+            "max_sampled_peak_gib": 59.393280029296875,
+            "median_fraction": 0.5990807215372722,
+            "max_fraction": 0.6186800003051758,
+            "peak_driver_gib": 20.05938720703125,
+            "forward_ms": 1540.5356003982888,
+            "backward_ms": 3335.3757666009187,
+            "loader_ms": 571.6486506018555,
+            "arrival_ms": 5941.996033599571,
+            "send_ms": 90.50045799958752,
+            "return_ms": 134.68226659970242,
+            "idle_after_delivery_ms": 321.78098340009456,
+            "tx_gib": 0.06064911838620901,
+            "rx_gib": 0.06067135091871023,
+            "last_updates": 3
+          }
+        ]
+      }
+    ],
+    "load60-three-b8192": [
+      {
+        "plan": {
+          "batch": 8192,
+          "shares": [
+            3328,
+            2880,
+            1984
+          ],
+          "micro": [
+            1792,
+            960,
+            192
+          ]
+        },
+        "train_images": 49152,
+        "updates": 6,
+        "measured_updates": 4,
+        "images_s": 619.6511670087217,
+        "sync_wait_ms": 120.07439599983627,
+        "gradient_merge_ms": 174.75847900095687,
+        "weight_pack_ms": 41.78541700002825,
+        "median_step_ms": 13154.779416499878,
+        "wait_seconds": 0.4802975839993451,
+        "merge_seconds": 0.6990339160038275,
+        "ranks": [
+          {
+            "chip": "Apple M3 Ultra",
+            "physical_gib": 512.0,
+            "median_sampled_peak_gib": 283.5465774536133,
+            "max_sampled_peak_gib": 309.71507263183594,
+            "median_fraction": 0.5538019090890884,
+            "max_fraction": 0.6049122512340546,
+            "peak_driver_gib": 276.65382385253906,
+            "forward_ms": 5771.954500249194,
+            "backward_ms": 5682.873916749486,
+            "loader_ms": 1305.4285105008603,
+            "arrival_ms": 12859.92087475006,
+            "send_ms": 0.0,
+            "return_ms": 0.0,
+            "idle_after_delivery_ms": 120.01372924987663,
+            "tx_gib": 0.0,
+            "rx_gib": 0.0,
+            "last_updates": 3
+          },
+          {
+            "chip": "Apple M2 Ultra",
+            "physical_gib": 192.0,
+            "median_sampled_peak_gib": 110.96935272216797,
+            "max_sampled_peak_gib": 111.6498260498047,
+            "median_fraction": 0.5779653787612915,
+            "max_fraction": 0.5815095106760662,
+            "peak_driver_gib": 84.62440490722656,
+            "forward_ms": 2138.6200622437173,
+            "backward_ms": 4343.7545520064305,
+            "loader_ms": 1114.4565420036088,
+            "arrival_ms": 8069.78193724899,
+            "send_ms": 91.48707299846137,
+            "return_ms": 75.68356249885255,
+            "idle_after_delivery_ms": 4910.152666750946,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.04853807017207146,
+            "last_updates": 0
+          },
+          {
+            "chip": "Apple M2 Max",
+            "physical_gib": 96.0,
+            "median_sampled_peak_gib": 59.75996398925781,
+            "max_sampled_peak_gib": 60.13880920410157,
+            "median_fraction": 0.6224996248881022,
+            "max_fraction": 0.6264459292093914,
+            "peak_driver_gib": 18.41351318359375,
+            "forward_ms": 3068.845302000227,
+            "backward_ms": 5337.831958501738,
+            "loader_ms": 1393.019135997747,
+            "arrival_ms": 10749.876218500503,
+            "send_ms": 78.398728749562,
+            "return_ms": 95.25023975129443,
+            "idle_after_delivery_ms": 2230.058385499433,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.048542123287916183,
+            "last_updates": 1
+          }
+        ]
+      }
+    ],
+    "load60-three-b8192-cache-aware": [
+      {
+        "plan": {
+          "batch": 8192,
+          "shares": [
+            3296,
+            2880,
+            2016
+          ],
+          "micro": [
+            1792,
+            960,
+            144
+          ]
+        },
+        "train_images": 49152,
+        "updates": 6,
+        "measured_updates": 4,
+        "images_s": 598.688974732036,
+        "sync_wait_ms": 0.05517750014405465,
+        "gradient_merge_ms": 166.7200727506497,
+        "weight_pack_ms": 33.6677397499443,
+        "median_step_ms": 13703.666104498552,
+        "wait_seconds": 0.0002207100005762186,
+        "merge_seconds": 0.6668802910025988,
+        "ranks": [
+          {
+            "chip": "Apple M3 Ultra",
+            "physical_gib": 512.0,
+            "median_sampled_peak_gib": 290.8905029296875,
+            "max_sampled_peak_gib": 309.34678649902344,
+            "median_fraction": 0.5681455135345459,
+            "max_fraction": 0.6041929423809052,
+            "peak_driver_gib": 276.37818908691406,
+            "forward_ms": 6175.747989748743,
+            "backward_ms": 6558.936635250575,
+            "loader_ms": 600.2878122508264,
+            "arrival_ms": 13457.459051750448,
+            "send_ms": 0.0,
+            "return_ms": 0.0,
+            "idle_after_delivery_ms": 0.0,
+            "tx_gib": 0.0,
+            "rx_gib": 0.0,
+            "last_updates": 4
+          },
+          {
+            "chip": "Apple M2 Ultra",
+            "physical_gib": 192.0,
+            "median_sampled_peak_gib": 111.32889556884766,
+            "max_sampled_peak_gib": 111.40773010253906,
+            "median_fraction": 0.5798379977544149,
+            "max_fraction": 0.5802485942840576,
+            "peak_driver_gib": 84.62440490722656,
+            "forward_ms": 2096.6555942577543,
+            "backward_ms": 4354.14228123409,
+            "loader_ms": 518.0448332539527,
+            "arrival_ms": 7502.566416499576,
+            "send_ms": 80.54469775015605,
+            "return_ms": 102.83964599875617,
+            "idle_after_delivery_ms": 5954.8926352508715,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.04853824898600578,
+            "last_updates": 0
+          },
+          {
+            "chip": "Apple M2 Max",
+            "physical_gib": 96.0,
+            "median_sampled_peak_gib": 56.38783264160156,
+            "max_sampled_peak_gib": 56.59750366210938,
+            "median_fraction": 0.5873732566833496,
+            "max_fraction": 0.5895573298136394,
+            "peak_driver_gib": 13.303863525390625,
+            "forward_ms": 2397.28650024972,
+            "backward_ms": 5499.972300999616,
+            "loader_ms": 523.0135414958568,
+            "arrival_ms": 8908.400343750145,
+            "send_ms": 87.62816674970964,
+            "return_ms": 86.6361769985815,
+            "idle_after_delivery_ms": 4549.058708000302,
+            "tx_gib": 0.04851929470896721,
+            "rx_gib": 0.04853956028819084,
+            "last_updates": 0
+          }
+        ]
+      }
+    ]
+  },
+  "selected_three_mac_probe": "load60-three-b8192-cache-aware",
+  "rejected_candidates": [
+    {
+      "candidate": "load60-three-micro1024",
+      "reason": "Repeated mixed microbatch sizes exhausted the isolated M2 Ultra allocator budget."
+    },
+    {
+      "candidate": "load60-three-b8192-relief",
+      "reason": "M2 Max no longer had enough allocator headroom for microbatch 192 after the disk cache warmed."
+    },
+    {
+      "candidate": "M3 Ultra microbatch 1984, 2048, 2112, and 2304",
+      "reason": "Independent original loss-sum verification failed."
+    }
+  ],
+  "epochs": {
+    "m3_ultra_single": {
+      "plan": {
+        "batch": 8192,
+        "shares": [
+          8192
+        ],
+        "micro": [
+          1664
+        ]
+      },
+      "train_images": 92518,
+      "updates": 12,
+      "measured_updates": 12,
+      "images_s": 238.80528412093773,
+      "sync_wait_ms": 0.0018507495648615684,
+      "gradient_merge_ms": 20.711955083243083,
+      "weight_pack_ms": 0.0021840839205348552,
+      "median_step_ms": 27442.859541501093,
+      "wait_seconds": 2.220899477833882e-05,
+      "merge_seconds": 0.248543460998917,
+      "ranks": [
+        {
+          "chip": "Apple M3 Ultra",
+          "physical_gib": 512.0,
+          "median_sampled_peak_gib": 290.37694549560547,
+          "max_sampled_peak_gib": 310.09234619140625,
+          "median_fraction": 0.5671424716711044,
+          "max_fraction": 0.6056491136550903,
+          "peak_driver_gib": 266.45411682128906,
+          "forward_ms": 13539.728479334068,
+          "backward_ms": 16165.895152834008,
+          "loader_ms": 2278.981159249573,
+          "arrival_ms": 32226.124479083715,
+          "send_ms": 0.0,
+          "return_ms": 0.0,
+          "idle_after_delivery_ms": 0.0,
+          "tx_gib": 0.0,
+          "rx_gib": 0.0,
+          "last_updates": 12
+        }
+      ],
+      "train_s": 387.42023795899877,
+      "end_to_end_s": 389.7098280419996,
+      "final_loss": 0.45963145926842697,
+      "mean_loss": 0.4632908495215725,
+      "validation": {
+        "images": 256,
+        "loss": 0.45936131477355957,
+        "miou": 0.39439383149147034,
+        "pixel_accuracy": 0.842147707939148
+      },
+      "checkpoint_sha256": "291a4df0cced3154c0daee340fbf3742455eafd6e7eac76cec9670a02fe92b07",
+      "batchnorm_checkpoint_audit": {
+        "batch_norm_layers": 47,
+        "microbatches": 57
+      },
+      "steps": [
+        {
+          "step": 1,
+          "seconds": 21.04895708299955,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 0,
+              "stop": 8192,
+              "units": 409407725,
+              "forward_s": 7.70570041800238,
+              "backward_s": 11.419576292002603,
+              "loader_s": 1.4796674169992912,
+              "arrival_s": 20.745933750000404,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 162.4911346435547,
+              "physical_peak_gib": 192.42945861816406,
+              "driver_gib": 147.65870666503906,
+              "expected_units": 409407725,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4768822864785954,
+          "sync_wait_s": 5.420006345957518e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 3.3329997677356005e-06,
+          "gradient_merge_s": 0.16538041699823225,
+          "units": 409407725,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409407725
+        },
+        {
+          "step": 2,
+          "seconds": 21.426258790997963,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 8192,
+              "stop": 16384,
+              "units": 409332963,
+              "forward_s": 7.476513125006022,
+              "backward_s": 12.069619166999473,
+              "loader_s": 1.5603781240024546,
+              "arrival_s": 21.38833258300292,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 198.01144409179688,
+              "physical_peak_gib": 233.97406005859375,
+              "driver_gib": 194.58888244628906,
+              "expected_units": 409332963,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46442494786328753,
+          "sync_wait_s": 2.958997356472537e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 4.291996447136626e-06,
+          "gradient_merge_s": 0.007831250000890577,
+          "units": 409332963,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409332963
+        },
+        {
+          "step": 3,
+          "seconds": 21.12019358300313,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 16384,
+              "stop": 24576,
+              "units": 409207258,
+              "forward_s": 6.768821874000423,
+              "backward_s": 12.666479666000669,
+              "loader_s": 1.3753739579951798,
+              "arrival_s": 21.08407141600037,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 218.17214965820312,
+              "physical_peak_gib": 266.6363067626953,
+              "driver_gib": 227.25489807128906,
+              "expected_units": 409207258,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4645661783447644,
+          "sync_wait_s": 2.333999873371795e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.6670019249431789e-06,
+          "gradient_merge_s": 0.00770770799863385,
+          "units": 409207258,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409207258
+        },
+        {
+          "step": 4,
+          "seconds": 24.898066000001563,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 24576,
+              "stop": 32768,
+              "units": 409274771,
+              "forward_s": 8.912845208000363,
+              "backward_s": 14.27872783299972,
+              "loader_s": 1.3851825400015514,
+              "arrival_s": 24.861668749999808,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 238.51768493652344,
+              "physical_peak_gib": 292.9145812988281,
+              "driver_gib": 253.38771057128906,
+              "expected_units": 409274771,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46986826852320196,
+          "sync_wait_s": 3.3299875212833285e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.7090023902710527e-06,
+          "gradient_merge_s": 0.007509916998969857,
+          "units": 409274771,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409274771
+        },
+        {
+          "step": 5,
+          "seconds": 28.466759416001878,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 32768,
+              "stop": 40960,
+              "units": 409321392,
+              "forward_s": 10.827461083001253,
+              "backward_s": 13.76022925000143,
+              "loader_s": 3.636797999995906,
+              "arrival_s": 28.427248541000154,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 236.59930419921875,
+              "physical_peak_gib": 305.65850830078125,
+              "driver_gib": 266.45411682128906,
+              "expected_units": 409321392,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46839063813210136,
+          "sync_wait_s": 5.420006345957518e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.791999238776043e-06,
+          "gradient_merge_s": 0.008686666998983128,
+          "units": 409321392,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409321392
+        },
+        {
+          "step": 6,
+          "seconds": 26.41895966700031,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 40960,
+              "stop": 49152,
+              "units": 409266291,
+              "forward_s": 9.604763084000297,
+              "backward_s": 13.548615668005368,
+              "loader_s": 2.9314132899999095,
+              "arrival_s": 26.382501667001634,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 222.59283447265625,
+              "physical_peak_gib": 256.7163848876953,
+              "driver_gib": 215.54200744628906,
+              "expected_units": 409266291,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4615613554159045,
+          "sync_wait_s": 3.3299875212833285e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.0000006770715117e-06,
+          "gradient_merge_s": 0.007654167002328904,
+          "units": 409266291,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409266291
+        },
+        {
+          "step": 7,
+          "seconds": 48.41385224999976,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 49152,
+              "stop": 57344,
+              "units": 409293330,
+              "forward_s": 21.633209084000555,
+              "backward_s": 23.58196683300048,
+              "loader_s": 2.9027808740029286,
+              "arrival_s": 48.37868291700215,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 216.52566528320312,
+              "physical_peak_gib": 283.56092834472656,
+              "driver_gib": 241.67481994628906,
+              "expected_units": 409293330,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46286317932422694,
+          "sync_wait_s": 2.3329994291998446e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.7499987734481692e-06,
+          "gradient_merge_s": 0.007099250000464963,
+          "units": 409293330,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409293330
+        },
+        {
+          "step": 8,
+          "seconds": 48.10976870800005,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 57344,
+              "stop": 65536,
+              "units": 409503976,
+              "forward_s": 20.130996543000947,
+              "backward_s": 24.883057833998464,
+              "loader_s": 2.8085011260045576,
+              "arrival_s": 48.073689583001396,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 221.68185424804688,
+              "physical_peak_gib": 303.5462188720703,
+              "driver_gib": 261.27442932128906,
+              "expected_units": 409503976,
+              "rank": 0
+            }
+          ],
+          "loss": 0.45278267090622826,
+          "sync_wait_s": 2.4999972083605826e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.125001628883183e-06,
+          "gradient_merge_s": 0.00746854200042435,
+          "units": 409503976,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409503976
+        },
+        {
+          "step": 9,
+          "seconds": 43.192802625002514,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 65536,
+              "stop": 73728,
+              "units": 409478637,
+              "forward_s": 19.661471374998655,
+              "backward_s": 20.406194332997984,
+              "loader_s": 2.8331070829990495,
+              "arrival_s": 43.157435666998936,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 234.82691955566406,
+              "physical_peak_gib": 310.09234619140625,
+              "driver_gib": 261.27589416503906,
+              "expected_units": 409478637,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4597042653534084,
+          "sync_wait_s": 2.7079986466560513e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.8330028979107738e-06,
+          "gradient_merge_s": 0.007544667001639027,
+          "units": 409478637,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409478637
+        },
+        {
+          "step": 10,
+          "seconds": 47.29565454100157,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 73728,
+              "stop": 81920,
+              "units": 409386500,
+              "forward_s": 22.40788462499404,
+              "backward_s": 21.699263416998292,
+              "loader_s": 2.899823292995279,
+              "arrival_s": 47.25864737499796,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 226.25877380371094,
+              "physical_peak_gib": 289.1884765625,
+              "driver_gib": 245.04200744628906,
+              "expected_units": 409386500,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4566000784100111,
+          "sync_wait_s": 4.0000013541430235e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.7500024114269763e-06,
+          "gradient_merge_s": 0.008019708999199793,
+          "units": 409386500,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409386500
+        },
+        {
+          "step": 11,
+          "seconds": 38.36085987499973,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 81920,
+              "stop": 90112,
+              "units": 409462059,
+              "forward_s": 17.017878875005408,
+              "backward_s": 18.311561208000057,
+              "loader_s": 2.7331257900041237,
+              "arrival_s": 38.32427029199971,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 239.60147094726562,
+              "physical_peak_gib": 308.1674041748047,
+              "driver_gib": 258.10841369628906,
+              "expected_units": 409462059,
+              "rank": 0
+            }
+          ],
+          "loss": 0.45963642262640014,
+          "sync_wait_s": 1.0000003385357559e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.415999915683642e-06,
+          "gradient_merge_s": 0.006916166999872075,
+          "units": 409462059,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 409462059
+        },
+        {
+          "step": 12,
+          "seconds": 18.6655818750005,
+          "images": 2406,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 2406,
+              "first": 90112,
+              "stop": 92518,
+              "units": 120201422,
+              "forward_s": 10.329196457998478,
+              "backward_s": 7.365450333003537,
+              "loader_s": 0.8016224159946432,
+              "arrival_s": 18.63101120799911,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 243.43260192871094,
+              "physical_peak_gib": 291.56541442871094,
+              "driver_gib": 243.87403869628906,
+              "expected_units": 120201422,
+              "rank": 0
+            }
+          ],
+          "loss": 0.45963145926842697,
+          "sync_wait_s": 2.625001798151061e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.5420009731315076e-06,
+          "gradient_merge_s": 0.006724999999278225,
+          "units": 120201422,
+          "shards": [
+            2406
+          ],
+          "micros": [
+            1664
+          ],
+          "expected_units": 120201422
+        }
+      ]
+    },
+    "m2_ultra_single": {
+      "plan": {
+        "batch": 8192,
+        "shares": [
+          8192
+        ],
+        "micro": [
+          896
+        ]
+      },
+      "train_images": 92518,
+      "updates": 12,
+      "measured_updates": 12,
+      "images_s": 359.0643855134036,
+      "sync_wait_ms": 0.000843916495796293,
+      "gradient_merge_ms": 12.630961668037344,
+      "weight_pack_ms": 0.0019305904667514064,
+      "median_step_ms": 22421.49854201125,
+      "wait_seconds": 1.0126997949555516e-05,
+      "merge_seconds": 0.15157154001644813,
+      "ranks": [
+        {
+          "chip": "Apple M2 Ultra",
+          "physical_gib": 192.0,
+          "median_sampled_peak_gib": 118.6699447631836,
+          "max_sampled_peak_gib": 120.2228546142578,
+          "median_fraction": 0.6180726289749146,
+          "max_fraction": 0.626160701115926,
+          "peak_driver_gib": 83.45425415039062,
+          "forward_ms": 6629.051988827996,
+          "backward_ms": 11739.556975495361,
+          "loader_ms": 2057.3755937439273,
+          "arrival_ms": 21432.355676911055,
+          "send_ms": 0.0,
+          "return_ms": 0.0,
+          "idle_after_delivery_ms": 0.0,
+          "tx_gib": 0.0,
+          "rx_gib": 0.0,
+          "last_updates": 12
+        }
+      ],
+      "train_s": 257.6640951669833,
+      "end_to_end_s": 259.19838062499184,
+      "final_loss": 0.4601492817614088,
+      "mean_loss": 0.463384671868482,
+      "validation": {
+        "images": 256,
+        "loss": 0.48594653187319636,
+        "miou": 0.38799163699150085,
+        "pixel_accuracy": 0.8396663665771484
+      },
+      "checkpoint_sha256": "652a7beac96a14adc6369fc8640dd186e8db601c2fde8262b2b494ea95ab1505",
+      "batchnorm_checkpoint_audit": {
+        "batch_norm_layers": 47,
+        "microbatches": 113
+      },
+      "steps": [
+        {
+          "step": 1,
+          "seconds": 21.230458832986187,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 0,
+              "stop": 8192,
+              "units": 409407725,
+              "forward_s": 6.880564415943809,
+              "backward_s": 12.456082665041322,
+              "loader_s": 1.5397614990069997,
+              "arrival_s": 21.026751083001727,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 98.14533996582031,
+              "physical_peak_gib": 113.24392700195311,
+              "driver_gib": 74.72036743164062,
+              "expected_units": 409407725,
+              "rank": 0
+            }
+          ],
+          "loss": 0.47652828241089,
+          "sync_wait_s": 5.420006345957518e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 3.00002284348011e-06,
+          "gradient_merge_s": 0.09529045797535218,
+          "units": 409407725,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409407725
+        },
+        {
+          "step": 2,
+          "seconds": 21.539605792000657,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 8192,
+              "stop": 16384,
+              "units": 409332963,
+              "forward_s": 6.589876832935261,
+              "backward_s": 12.45850958302617,
+              "loader_s": 1.5730761669401545,
+              "arrival_s": 21.509326833009254,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 103.97735595703125,
+              "physical_peak_gib": 120.19456481933592,
+              "driver_gib": 80.35903930664062,
+              "expected_units": 409332963,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46461130593091277,
+          "sync_wait_s": 4.580069798976183e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.9999861251562834e-06,
+          "gradient_merge_s": 0.007146958989324048,
+          "units": 409332963,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409332963
+        },
+        {
+          "step": 3,
+          "seconds": 21.623348416993394,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 16384,
+              "stop": 24576,
+              "units": 409207258,
+              "forward_s": 6.514467290980974,
+              "backward_s": 12.643869417981477,
+              "loader_s": 1.5280609170149546,
+              "arrival_s": 21.599690041999565,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 100.01483154296875,
+              "physical_peak_gib": 116.89239501953124,
+              "driver_gib": 81.68276977539062,
+              "expected_units": 409207258,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46487328066893674,
+          "sync_wait_s": 5.00003807246685e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.8330174498260021e-06,
+          "gradient_merge_s": 0.004825707990676165,
+          "units": 409207258,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409207258
+        },
+        {
+          "step": 4,
+          "seconds": 21.510769250016892,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 24576,
+              "stop": 32768,
+              "units": 409274771,
+              "forward_s": 6.574128123029368,
+              "backward_s": 12.387122626008932,
+              "loader_s": 1.6220211259496864,
+              "arrival_s": 21.487175874994136,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 101.35639953613281,
+              "physical_peak_gib": 118.95710754394533,
+              "driver_gib": 78.26138305664062,
+              "expected_units": 409274771,
+              "rank": 0
+            }
+          ],
+          "loss": 0.46933875811758746,
+          "sync_wait_s": 3.33995558321476e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.7500133253633976e-06,
+          "gradient_merge_s": 0.004904333007289097,
+          "units": 409274771,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409274771
+        },
+        {
+          "step": 5,
+          "seconds": 22.528856000019005,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 32768,
+              "stop": 40960,
+              "units": 409321392,
+              "forward_s": 6.602957290946506,
+              "backward_s": 12.564753040031064,
+              "loader_s": 2.49325779202627,
+              "arrival_s": 22.504223832977004,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 101.57051086425781,
+              "physical_peak_gib": 119.22921752929688,
+              "driver_gib": 81.77847290039062,
+              "expected_units": 409321392,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4687562695232894,
+          "sync_wait_s": 5.00003807246685e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.00001522898674e-06,
+          "gradient_merge_s": 0.0051420000090729445,
+          "units": 409321392,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409321392
+        },
+        {
+          "step": 6,
+          "seconds": 22.89792341698194,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 40960,
+              "stop": 49152,
+              "units": 409266291,
+              "forward_s": 6.652326375013217,
+              "backward_s": 12.59061220701551,
+              "loader_s": 2.7104481670539826,
+              "arrival_s": 22.874429624993354,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 101.53898620605469,
+              "physical_peak_gib": 120.2228546142578,
+              "driver_gib": 81.77896118164062,
+              "expected_units": 409266291,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4613630639812454,
+          "sync_wait_s": 1.9999861251562834e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.8750142771750689e-06,
+          "gradient_merge_s": 0.004762041004141793,
+          "units": 409266291,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409266291
+        },
+        {
+          "step": 7,
+          "seconds": 22.45557716701296,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 49152,
+              "stop": 57344,
+              "units": 409293330,
+              "forward_s": 6.652181084005861,
+              "backward_s": 12.344071833940689,
+              "loader_s": 2.581619498989312,
+              "arrival_s": 22.4310626660008,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 98.98147583007812,
+              "physical_peak_gib": 116.92074584960939,
+              "driver_gib": 81.77847290039062,
+              "expected_units": 409293330,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4627226731254086,
+          "sync_wait_s": 4.5902561396360397e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.1669839043170214e-06,
+          "gradient_merge_s": 0.004895874997600913,
+          "units": 409293330,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409293330
+        },
+        {
+          "step": 8,
+          "seconds": 22.57589029101655,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 57344,
+              "stop": 65536,
+              "units": 409503976,
+              "forward_s": 6.559510498016607,
+              "backward_s": 12.480274166999152,
+              "loader_s": 2.5580087079724763,
+              "arrival_s": 22.553070874972036,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 100.0848388671875,
+              "physical_peak_gib": 119.41870117187499,
+              "driver_gib": 83.45425415039062,
+              "expected_units": 409503976,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4531470312268714,
+          "sync_wait_s": 5.00003807246685e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 2.375018084421754e-06,
+          "gradient_merge_s": 0.004440250020707026,
+          "units": 409503976,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409503976
+        },
+        {
+          "step": 9,
+          "seconds": 22.387419917009538,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 65536,
+              "stop": 73728,
+              "units": 409478637,
+              "forward_s": 6.625393499038182,
+              "backward_s": 12.311244039970916,
+              "loader_s": 2.524929666018579,
+              "arrival_s": 22.36448383302195,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 100.48210144042969,
+              "physical_peak_gib": 118.5675506591797,
+              "driver_gib": 82.61636352539062,
+              "expected_units": 409478637,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4600226745162288,
+          "sync_wait_s": 1.66997779160738e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.4999823179095984e-06,
+          "gradient_merge_s": 0.004459499992663041,
+          "units": 409478637,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409478637
+        },
+        {
+          "step": 10,
+          "seconds": 22.64567733401782,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 73728,
+              "stop": 81920,
+              "units": 409386500,
+              "forward_s": 6.644588998053223,
+              "backward_s": 12.535147708986187,
+              "loader_s": 2.4619119169656187,
+              "arrival_s": 22.620776916999603,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 100.05046081542969,
+              "physical_peak_gib": 118.33450317382814,
+              "driver_gib": 81.77847290039062,
+              "expected_units": 409386500,
+              "rank": 0
+            }
+          ],
+          "loss": 0.45697193239151757,
+          "sync_wait_s": 7.499766070395708e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.4580145943909883e-06,
+          "gradient_merge_s": 0.004830582998692989,
+          "units": 409386500,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409386500
+        },
+        {
+          "step": 11,
+          "seconds": 27.555372749979142,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 8192,
+              "first": 81920,
+              "stop": 90112,
+              "units": 409462059,
+              "forward_s": 9.728314915992087,
+              "backward_s": 12.4237393339572,
+              "loader_s": 2.4003340000053868,
+              "arrival_s": 27.53182341597858,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 100.2178955078125,
+              "physical_peak_gib": 118.77233886718749,
+              "driver_gib": 81.77847290039062,
+              "expected_units": 409462059,
+              "rank": 0
+            }
+          ],
+          "loss": 0.45985228511733733,
+          "sync_wait_s": 4.5899651013314724e-07,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.8750142771750689e-06,
+          "gradient_merge_s": 0.004796500026714057,
+          "units": 409462059,
+          "shards": [
+            8192
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 409462059
+        },
+        {
+          "step": 12,
+          "seconds": 8.710866457986413,
+          "images": 2406,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 2406,
+              "first": 90112,
+              "stop": 92518,
+              "units": 120201422,
+              "forward_s": 3.524314541980857,
+              "backward_s": 3.679257082985714,
+              "loader_s": 0.6950776669837069,
+              "arrival_s": 8.685453124984633,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 96.60932922363281,
+              "physical_peak_gib": 115.49037170410158,
+              "driver_gib": 78.26089477539062,
+              "expected_units": 120201422,
+              "rank": 0
+            }
+          ],
+          "loss": 0.4601492817614088,
+          "sync_wait_s": 3.4580007195472717e-06,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 1.334003172814846e-06,
+          "gradient_merge_s": 0.00607733300421387,
+          "units": 120201422,
+          "shards": [
+            2406
+          ],
+          "micros": [
+            896
+          ],
+          "expected_units": 120201422
+        }
+      ]
+    },
+    "m3_ultra_pair": {
+      "plan": {
+        "batch": 8192,
+        "shares": [
+          3392,
+          4800
+        ],
+        "micro": [
+          1792,
+          960
+        ]
+      },
+      "train_images": 92518,
+      "updates": 12,
+      "measured_updates": 12,
+      "images_s": 487.9820161131687,
+      "sync_wait_ms": 665.095264000532,
+      "gradient_merge_ms": 122.26808666612972,
+      "weight_pack_ms": 46.73638533343668,
+      "median_step_ms": 16318.986624999525,
+      "wait_seconds": 7.981143168006383,
+      "merge_seconds": 1.4672170399935567,
+      "ranks": [
+        {
+          "chip": "Apple M3 Ultra",
+          "physical_gib": 512.0,
+          "median_sampled_peak_gib": 297.3240203857422,
+          "max_sampled_peak_gib": 308.45973205566406,
+          "median_fraction": 0.5807109773159027,
+          "max_fraction": 0.6024604141712189,
+          "peak_driver_gib": 271.87989807128906,
+          "forward_ms": 7048.409218750446,
+          "backward_ms": 7200.765337000424,
+          "loader_ms": 569.1915034173386,
+          "arrival_ms": 14927.318569416457,
+          "send_ms": 0.0,
+          "return_ms": 0.0,
+          "idle_after_delivery_ms": 665.0220833331938,
+          "tx_gib": 0.0,
+          "rx_gib": 0.0,
+          "last_updates": 8
+        },
+        {
+          "chip": "Apple M2 Ultra",
+          "physical_gib": 192.0,
+          "median_sampled_peak_gib": 115.78236389160155,
+          "max_sampled_peak_gib": 117.34925842285158,
+          "median_fraction": 0.6030331452687581,
+          "max_fraction": 0.6111940542856853,
+          "peak_driver_gib": 84.62440490722656,
+          "forward_ms": 3344.3733681730614,
+          "backward_ms": 7188.237117841102,
+          "loader_ms": 1115.3751560947665,
+          "arrival_ms": 12304.58488883293,
+          "send_ms": 89.91483691715985,
+          "return_ms": 216.82402083327665,
+          "idle_after_delivery_ms": 3287.7557639167208,
+          "tx_gib": 0.14555788412690163,
+          "rx_gib": 0.14561611786484718,
+          "last_updates": 4
+        }
+      ],
+      "train_s": 189.59305250000034,
+      "end_to_end_s": 193.54190412499884,
+      "final_loss": 0.45990594021425135,
+      "mean_loss": 0.4632448004793034,
+      "validation": {
+        "images": 256,
+        "loss": 0.47066870611160994,
+        "miou": 0.392677903175354,
+        "pixel_accuracy": 0.8413347005844116
+      },
+      "checkpoint_sha256": "837d4f1c04d1d8fe4743f162b23c33200e64e6eca519a4be879b2af617363200",
+      "batchnorm_checkpoint_audit": {
+        "batch_norm_layers": 47,
+        "microbatches": 80
+      },
+      "steps": [
+        {
+          "step": 1,
+          "seconds": 13.74973241599946,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 0,
+              "stop": 3392,
+              "units": 169484996,
+              "forward_s": 4.676076790998195,
+              "backward_s": 5.007455751005182,
+              "loader_s": 0.5595615820020612,
+              "arrival_s": 10.338496416999988,
+              "wait_after_delivery_s": 2.9162174579978455,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 159.89047241210938,
+              "physical_peak_gib": 199.7802734375,
+              "driver_gib": 157.06642150878906,
+              "expected_units": 169484996,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 3392,
+              "stop": 8192,
+              "units": 239922729,
+              "forward_s": 4.403306291991612,
+              "backward_s": 7.583827916969312,
+              "loader_s": 0.8332627490453888,
+              "arrival_s": 13.254713874997833,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.12164629199833144,
+              "gradient_return_s": 0.09729216599953361,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 101.830322265625,
+              "physical_peak_gib": 115.50192260742188,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239922729,
+              "rank": 1
+            }
+          ],
+          "loss": 0.47678857061136304,
+          "sync_wait_s": 2.9163047920010285,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.06498920800004271,
+          "gradient_merge_s": 0.25068883299900335,
+          "units": 409407725,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409407725
+        },
+        {
+          "step": 2,
+          "seconds": 12.579956999998103,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 8192,
+              "stop": 11584,
+              "units": 169500229,
+              "forward_s": 4.415209375001723,
+              "backward_s": 4.704156667001371,
+              "loader_s": 0.5752683749997232,
+              "arrival_s": 9.80599816600079,
+              "wait_after_delivery_s": 2.5824597499995434,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 202.902587890625,
+              "physical_peak_gib": 255.47222900390625,
+              "driver_gib": 218.41334533691406,
+              "expected_units": 169500229,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 11584,
+              "stop": 16384,
+              "units": 239832734,
+              "forward_s": 3.463921208982356,
+              "backward_s": 7.593460373987909,
+              "loader_s": 0.8506909570132848,
+              "arrival_s": 12.388457916000334,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0942559169998276,
+              "gradient_return_s": 0.13912095799969393,
+              "tx": 13024299,
+              "rx": 13029227,
+              "system_used_gib": 100.81864929199219,
+              "physical_peak_gib": 115.52484130859376,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239832734,
+              "rank": 1
+            }
+          ],
+          "loss": 0.4642755389333255,
+          "sync_wait_s": 2.5825470839990885,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.04783800000222982,
+          "gradient_merge_s": 0.11649774999750662,
+          "units": 409332963,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409332963
+        },
+        {
+          "step": 3,
+          "seconds": 12.204847249999148,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 16384,
+              "stop": 19776,
+              "units": 169517272,
+              "forward_s": 4.799031416001526,
+              "backward_s": 5.209756249998463,
+              "loader_s": 0.5679716669983463,
+              "arrival_s": 10.693517374998919,
+              "wait_after_delivery_s": 1.3382659170019906,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 221.51046752929688,
+              "physical_peak_gib": 289.5390625,
+              "driver_gib": 252.08131408691406,
+              "expected_units": 169517272,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 19776,
+              "stop": 24576,
+              "units": 239689986,
+              "forward_s": 3.2244739990273956,
+              "backward_s": 7.564763207017677,
+              "loader_s": 0.8710891669907141,
+              "arrival_s": 12.03178329200091,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.08760404200074845,
+              "gradient_return_s": 0.07569516700095846,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 100.88400268554688,
+              "physical_peak_gib": 115.66128540039061,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239689986,
+              "rank": 1
+            }
+          ],
+          "loss": 0.46482485899602494,
+          "sync_wait_s": 1.338344292002148,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.05143725000016275,
+          "gradient_merge_s": 0.09489833299812744,
+          "units": 409207258,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409207258
+        },
+        {
+          "step": 4,
+          "seconds": 12.347818000002007,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 24576,
+              "stop": 27968,
+              "units": 169452956,
+              "forward_s": 4.443313707997731,
+              "backward_s": 5.801668708001671,
+              "loader_s": 0.603398000002926,
+              "arrival_s": 10.937777916002233,
+              "wait_after_delivery_s": 1.1433218749989464,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 232.10459899902344,
+              "physical_peak_gib": 303.2221984863281,
+              "driver_gib": 259.87013244628906,
+              "expected_units": 169452956,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 27968,
+              "stop": 32768,
+              "units": 239821815,
+              "forward_s": 3.286259417014662,
+              "backward_s": 7.5806101240741555,
+              "loader_s": 0.8477734999905806,
+              "arrival_s": 12.08109979100118,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.10969129099976271,
+              "gradient_return_s": 0.0923735830001533,
+              "tx": 13024299,
+              "rx": 13029163,
+              "system_used_gib": 100.95376586914062,
+              "physical_peak_gib": 115.78952026367189,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239821815,
+              "rank": 1
+            }
+          ],
+          "loss": 0.4692255902575534,
+          "sync_wait_s": 1.143394916998659,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03594162499939557,
+          "gradient_merge_s": 0.2055747500016878,
+          "units": 409274771,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409274771
+        },
+        {
+          "step": 5,
+          "seconds": 15.289157374998467,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 32768,
+              "stop": 36160,
+              "units": 169414795,
+              "forward_s": 7.740122500003054,
+              "backward_s": 6.7102266250003595,
+              "loader_s": 0.5789588740008185,
+              "arrival_s": 15.142583499997272,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 216.72357177734375,
+              "physical_peak_gib": 274.4559783935547,
+              "driver_gib": 236.70436096191406,
+              "expected_units": 169414795,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 36160,
+              "stop": 40960,
+              "units": 239906597,
+              "forward_s": 3.246857416961575,
+              "backward_s": 7.641616416018223,
+              "loader_s": 0.8432734160451218,
+              "arrival_s": 12.105109124997398,
+              "wait_after_delivery_s": 3.0374743749998743,
+              "weight_send_s": 0.09366250000311993,
+              "gradient_return_s": 0.08219558400014648,
+              "tx": 13024299,
+              "rx": 13029227,
+              "system_used_gib": 100.94630432128906,
+              "physical_peak_gib": 115.78195190429686,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239906597,
+              "rank": 1
+            }
+          ],
+          "loss": 0.46842929724034554,
+          "sync_wait_s": 7.408300007227808e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03725675000168849,
+          "gradient_merge_s": 0.08613487500042538,
+          "units": 409321392,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409321392
+        },
+        {
+          "step": 6,
+          "seconds": 21.066634709000937,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 40960,
+              "stop": 44352,
+              "units": 169470551,
+              "forward_s": 9.524571876005211,
+              "backward_s": 10.612780292001844,
+              "loader_s": 0.5954406250020838,
+              "arrival_s": 20.84362125000189,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 229.7201690673828,
+              "physical_peak_gib": 301.80577087402344,
+              "driver_gib": 264.09107971191406,
+              "expected_units": 169470551,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 44352,
+              "stop": 49152,
+              "units": 239795740,
+              "forward_s": 3.3873983330558985,
+              "backward_s": 7.601993290998507,
+              "loader_s": 1.5058966250217054,
+              "arrival_s": 12.8934853330029,
+              "wait_after_delivery_s": 7.950135916998988,
+              "weight_send_s": 0.056526416999986395,
+              "gradient_return_s": 0.1353065000002971,
+              "tx": 13024299,
+              "rx": 13029675,
+              "system_used_gib": 100.93450927734375,
+              "physical_peak_gib": 115.78277587890624,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239795740,
+              "rank": 1
+            }
+          ],
+          "loss": 0.46138154094884887,
+          "sync_wait_s": 7.279200144694187e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03574829199715168,
+          "gradient_merge_s": 0.1617196659972251,
+          "units": 409266291,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409266291
+        },
+        {
+          "step": 7,
+          "seconds": 18.710275458997785,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 49152,
+              "stop": 52544,
+              "units": 169440146,
+              "forward_s": 8.720990459001769,
+              "backward_s": 9.074305207996076,
+              "loader_s": 0.642243292004423,
+              "arrival_s": 18.574066083998332,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 235.16766357421875,
+              "physical_peak_gib": 308.45973205566406,
+              "driver_gib": 271.87989807128906,
+              "expected_units": 169440146,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 52544,
+              "stop": 57344,
+              "units": 239853184,
+              "forward_s": 3.443592168012401,
+              "backward_s": 7.655463501025224,
+              "loader_s": 1.4540540010202676,
+              "arrival_s": 12.91128016699804,
+              "wait_after_delivery_s": 5.662785917000292,
+              "weight_send_s": 0.08911795799940592,
+              "gradient_return_s": 0.07586008300131653,
+              "tx": 13024299,
+              "rx": 13030123,
+              "system_used_gib": 98.75343322753906,
+              "physical_peak_gib": 114.72137451171876,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239853184,
+              "rank": 1
+            }
+          ],
+          "loss": 0.4631364845354309,
+          "sync_wait_s": 7.741599984001368e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.0329791660005867,
+          "gradient_merge_s": 0.08064212500175927,
+          "units": 409293330,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409293330
+        },
+        {
+          "step": 8,
+          "seconds": 17.348815875000582,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 57344,
+              "stop": 60736,
+              "units": 169606651,
+              "forward_s": 8.186551416998554,
+              "backward_s": 8.201347250000254,
+              "loader_s": 0.6518446670015692,
+              "arrival_s": 17.15622016600173,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 234.2823944091797,
+              "physical_peak_gib": 290.9031982421875,
+              "driver_gib": 254.27833557128906,
+              "expected_units": 169606651,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 60736,
+              "stop": 65536,
+              "units": 239897325,
+              "forward_s": 3.4146764170436654,
+              "backward_s": 7.725327791005839,
+              "loader_s": 1.4335754180210643,
+              "arrival_s": 14.386658125000395,
+              "wait_after_delivery_s": 2.769562041001336,
+              "weight_send_s": 0.0879023750021588,
+              "gradient_return_s": 1.5360932920011692,
+              "tx": 13024299,
+              "rx": 13029867,
+              "system_used_gib": 99.61398315429688,
+              "physical_peak_gib": 116.63804626464844,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239897325,
+              "rank": 1
+            }
+          ],
+          "loss": 0.45276039517623634,
+          "sync_wait_s": 7.020900011411868e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03777487499974086,
+          "gradient_merge_s": 0.13131829099802417,
+          "units": 409503976,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409503976
+        },
+        {
+          "step": 9,
+          "seconds": 18.874292125001375,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 65536,
+              "stop": 68928,
+              "units": 169612918,
+              "forward_s": 8.413668834000418,
+              "backward_s": 9.62310304300263,
+              "loader_s": 0.5862784169985389,
+              "arrival_s": 18.738887832998444,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 235.94631958007812,
+              "physical_peak_gib": 304.6320343017578,
+              "driver_gib": 253.94337463378906,
+              "expected_units": 169612918,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 68928,
+              "stop": 73728,
+              "units": 239865719,
+              "forward_s": 3.4066042079939507,
+              "backward_s": 7.659526540024672,
+              "loader_s": 1.4758882489986718,
+              "arrival_s": 14.849787915998604,
+              "wait_after_delivery_s": 3.8890999169998395,
+              "weight_send_s": 0.08812970899816719,
+              "gradient_return_s": 0.1286193749983795,
+              "tx": 13024299,
+              "rx": 13029803,
+              "system_used_gib": 101.51907348632812,
+              "physical_peak_gib": 116.96975708007811,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239865719,
+              "rank": 1
+            }
+          ],
+          "loss": 0.46013311800683754,
+          "sync_wait_s": 6.900000153109431e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03130266700100037,
+          "gradient_merge_s": 0.08136870800080942,
+          "units": 409478637,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409478637
+        },
+        {
+          "step": 10,
+          "seconds": 19.474515583002358,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 73728,
+              "stop": 77120,
+              "units": 169437348,
+              "forward_s": 9.602085873997567,
+              "backward_s": 8.973216873997444,
+              "loader_s": 0.6351924579976185,
+              "arrival_s": 19.322529208999185,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 222.4451141357422,
+              "physical_peak_gib": 304.4176940917969,
+              "driver_gib": 261.56349182128906,
+              "expected_units": 169437348,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 77120,
+              "stop": 81920,
+              "units": 239949152,
+              "forward_s": 3.381561208021594,
+              "backward_s": 7.643929250974907,
+              "loader_s": 1.431251040979987,
+              "arrival_s": 12.866581250000309,
+              "wait_after_delivery_s": 6.455947958998877,
+              "weight_send_s": 0.09217745900241425,
+              "gradient_return_s": 0.07759445799820242,
+              "tx": 13024299,
+              "rx": 13029867,
+              "system_used_gib": 101.71043395996094,
+              "physical_peak_gib": 117.34925842285158,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239949152,
+              "rank": 1
+            }
+          ],
+          "loss": 0.45652176610611245,
+          "sync_wait_s": 6.554100036737509e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.04490087500016671,
+          "gradient_merge_s": 0.08406216699950164,
+          "units": 409386500,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409386500
+        },
+        {
+          "step": 11,
+          "seconds": 19.887582833001943,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3392,
+              "first": 81920,
+              "stop": 85312,
+              "units": 169541235,
+              "forward_s": 9.394343750002008,
+              "backward_s": 9.577577666997968,
+              "loader_s": 0.654065583999909,
+              "arrival_s": 19.737296916999185,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 233.9298858642578,
+              "physical_peak_gib": 295.75498962402344,
+              "driver_gib": 257.95240783691406,
+              "expected_units": 169541235,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 4800,
+              "first": 85312,
+              "stop": 90112,
+              "units": 239920824,
+              "forward_s": 3.4213809579669032,
+              "backward_s": 7.719900793017587,
+              "loader_s": 1.4260529580060393,
+              "arrival_s": 12.844635916997504,
+              "wait_after_delivery_s": 6.892661000001681,
+              "weight_send_s": 0.06532016699929954,
+              "gradient_return_s": 0.08198474999881,
+              "tx": 13024299,
+              "rx": 13029803,
+              "system_used_gib": 99.79586791992188,
+              "physical_peak_gib": 114.39050292968751,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 239920824,
+              "rank": 1
+            }
+          ],
+          "loss": 0.45920244346741784,
+          "sync_wait_s": 9.370800034957938e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03238937499918393,
+          "gradient_merge_s": 0.09438779199990677,
+          "units": 409462059,
+          "shards": [
+            3392,
+            4800
+          ],
+          "micros": [
+            1792,
+            960
+          ],
+          "expected_units": 409462059
+        },
+        {
+          "step": 12,
+          "seconds": 8.047795875001611,
+          "images": 2406,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 996,
+              "first": 90112,
+              "stop": 91108,
+              "units": 49779275,
+              "forward_s": 4.664944624997588,
+              "backward_s": 2.913589709001826,
+              "loader_s": 0.1800745000000461,
+              "arrival_s": 7.836827999999514,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 237.6566925048828,
+              "physical_peak_gib": 298.89305114746094,
+              "driver_gib": 254.8687286376953,
+              "expected_units": 49779275,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 1410,
+              "first": 91108,
+              "stop": 92518,
+              "units": 70422147,
+              "forward_s": 2.052448792004725,
+              "backward_s": 2.2884262089792173,
+              "loader_s": 0.41169379200437106,
+              "arrival_s": 5.041425958999753,
+              "wait_after_delivery_s": 2.795402040999761,
+              "weight_send_s": 0.09294391600269591,
+              "gradient_return_s": 0.07975233400065918,
+              "tx": 13024299,
+              "rx": 13028651,
+              "system_used_gib": 98.46600341796875,
+              "physical_peak_gib": 115.80838012695314,
+              "driver_gib": 81.02896118164062,
+              "expected_units": 70422147,
+              "rank": 1
+            }
+          ],
+          "loss": 0.45990594021425135,
+          "sync_wait_s": 2.933400173787959e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.10827854099989054,
+          "gradient_merge_s": 0.07992374999957974,
+          "units": 120201422,
+          "shards": [
+            996,
+            1410
+          ],
+          "micros": [
+            996,
+            960
+          ],
+          "expected_units": 120201422
+        }
+      ]
+    },
+    "m3_ultra_three": {
+      "plan": {
+        "batch": 8192,
+        "shares": [
+          3296,
+          2880,
+          2016
+        ],
+        "micro": [
+          1792,
+          960,
+          144
+        ]
+      },
+      "train_images": 92518,
+      "updates": 12,
+      "measured_updates": 12,
+      "images_s": 536.9670158594112,
+      "sync_wait_ms": 4.329916916807027,
+      "gradient_merge_ms": 173.4893055002734,
+      "weight_pack_ms": 53.911169999992126,
+      "median_step_ms": 14048.557583499132,
+      "wait_seconds": 0.05195900300168432,
+      "merge_seconds": 2.0818716660032806,
+      "ranks": [
+        {
+          "chip": "Apple M3 Ultra",
+          "physical_gib": 512.0,
+          "median_sampled_peak_gib": 296.5980758666992,
+          "max_sampled_peak_gib": 309.44970703125,
+          "median_fraction": 0.5792931169271469,
+          "max_fraction": 0.6043939590454102,
+          "peak_driver_gib": 276.37818908691406,
+          "forward_ms": 6504.950902667285,
+          "backward_ms": 6425.61038550078,
+          "loader_ms": 1058.420062666907,
+          "arrival_ms": 14090.533204833568,
+          "send_ms": 0.0,
+          "return_ms": 0.0,
+          "idle_after_delivery_ms": 4.274076416550088,
+          "tx_gib": 0.0,
+          "rx_gib": 0.0,
+          "last_updates": 11
+        },
+        {
+          "chip": "Apple M2 Ultra",
+          "physical_gib": 192.0,
+          "median_sampled_peak_gib": 111.37406158447266,
+          "max_sampled_peak_gib": 111.89857482910158,
+          "median_fraction": 0.5800732374191284,
+          "max_fraction": 0.582805077234904,
+          "peak_driver_gib": 84.62440490722656,
+          "forward_ms": 2124.82957974377,
+          "backward_ms": 4095.035038165709,
+          "loader_ms": 899.4179377453596,
+          "arrival_ms": 7638.4403855005685,
+          "send_ms": 92.41044099962892,
+          "return_ms": 96.77472908394218,
+          "idle_after_delivery_ms": 6456.366895749549,
+          "tx_gib": 0.14555788412690163,
+          "rx_gib": 0.14561456814408302,
+          "last_updates": 0
+        },
+        {
+          "chip": "Apple M2 Max",
+          "physical_gib": 96.0,
+          "median_sampled_peak_gib": 56.76054382324219,
+          "max_sampled_peak_gib": 57.58485412597657,
+          "median_fraction": 0.5912556648254395,
+          "max_fraction": 0.5998422304789226,
+          "peak_driver_gib": 13.303863525390625,
+          "forward_ms": 2362.5238159196065,
+          "backward_ms": 5334.976829499586,
+          "loader_ms": 880.0737885840135,
+          "arrival_ms": 9580.383465417071,
+          "send_ms": 85.74525691680417,
+          "return_ms": 95.45862150055957,
+          "idle_after_delivery_ms": 4514.423815833045,
+          "tx_gib": 0.14555788412690163,
+          "rx_gib": 0.1456192173063755,
+          "last_updates": 1
+        }
+      ],
+      "train_s": 172.29736141600006,
+      "end_to_end_s": 176.79106091700305,
+      "final_loss": 0.4614215566434813,
+      "mean_loss": 0.4670132728493602,
+      "validation": {
+        "images": 256,
+        "loss": 0.5321526066400111,
+        "miou": 0.34803467988967896,
+        "pixel_accuracy": 0.8263244032859802
+      },
+      "checkpoint_sha256": "e42e7b877b49612284ed6150501ad7b9677d3c946c8b1bf0d2573a479209c00b",
+      "batchnorm_checkpoint_audit": {
+        "batch_norm_layers": 47,
+        "microbatches": 216
+      },
+      "steps": [
+        {
+          "step": 1,
+          "seconds": 10.405712707997736,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 0,
+              "stop": 3296,
+              "units": 164689249,
+              "forward_s": 4.633158124997863,
+              "backward_s": 4.617513875004079,
+              "loader_s": 0.5617730419980944,
+              "arrival_s": 9.842834541999764,
+              "wait_after_delivery_s": 0.05128891699860105,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 158.77484130859375,
+              "physical_peak_gib": 194.3483428955078,
+              "driver_gib": 155.46900939941406,
+              "expected_units": 164689249,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 3296,
+              "stop": 6176,
+              "units": 143943647,
+              "forward_s": 3.0332587079610676,
+              "backward_s": 4.390337207965786,
+              "loader_s": 0.5192884590069298,
+              "arrival_s": 8.290134458999091,
+              "wait_after_delivery_s": 1.6039889999992738,
+              "weight_send_s": 0.12698304100194946,
+              "gradient_return_s": 0.10835970900006942,
+              "tx": 13024299,
+              "rx": 13028843,
+              "system_used_gib": 98.97862243652344,
+              "physical_peak_gib": 111.34788513183595,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143943647,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 6176,
+              "stop": 8192,
+              "units": 100774829,
+              "forward_s": 2.6237403739978618,
+              "backward_s": 5.817948458996398,
+              "loader_s": 0.5330210820102366,
+              "arrival_s": 9.894123458998365,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.11836050000056275,
+              "gradient_return_s": 0.052395709000848,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 37.588653564453125,
+              "physical_peak_gib": 56.792999267578125,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100774829,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4764736864698877,
+          "sync_wait_s": 0.051340041998628294,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.08290933299940662,
+          "gradient_merge_s": 0.3088051250015269,
+          "units": 409407725,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409407725
+        },
+        {
+          "step": 2,
+          "seconds": 10.023610915999598,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 8192,
+              "stop": 11488,
+              "units": 164694228,
+              "forward_s": 4.218989707998844,
+              "backward_s": 4.932633207998151,
+              "loader_s": 0.5446018330003426,
+              "arrival_s": 9.767014000000927,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 199.93630981445312,
+              "physical_peak_gib": 248.8476104736328,
+              "driver_gib": 215.32386779785156,
+              "expected_units": 164694228,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 11488,
+              "stop": 14368,
+              "units": 143885084,
+              "forward_s": 2.0973493330238853,
+              "backward_s": 4.310181541019119,
+              "loader_s": 0.4950083340227138,
+              "arrival_s": 7.713374584000121,
+              "wait_after_delivery_s": 2.053639416000806,
+              "weight_send_s": 0.05978749999849242,
+              "gradient_return_s": 0.12707562499781488,
+              "tx": 13024299,
+              "rx": 13029035,
+              "system_used_gib": 98.98056030273438,
+              "physical_peak_gib": 111.35304260253905,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143885084,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 14368,
+              "stop": 16384,
+              "units": 100753651,
+              "forward_s": 2.4447325410001213,
+              "backward_s": 5.693729498998437,
+              "loader_s": 0.5188514989931718,
+              "arrival_s": 9.082652667002549,
+              "wait_after_delivery_s": 0.6843613329983782,
+              "weight_send_s": 0.09482583299904945,
+              "gradient_return_s": 0.08387095800208044,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 37.46514892578125,
+              "physical_peak_gib": 56.552581787109375,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100753651,
+              "rank": 2
+            }
+          ],
+          "loss": 0.46421573981570596,
+          "sync_wait_s": 2.6875000912696123e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.036530957997456426,
+          "gradient_merge_s": 0.19660174999808078,
+          "units": 409332963,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409332963
+        },
+        {
+          "step": 3,
+          "seconds": 11.215774958000111,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 16384,
+              "stop": 19680,
+              "units": 164726071,
+              "forward_s": 4.598616040999332,
+              "backward_s": 5.712747001001844,
+              "loader_s": 0.5519981259967608,
+              "arrival_s": 10.975479458000336,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 219.42413330078125,
+              "physical_peak_gib": 288.0031433105469,
+              "driver_gib": 254.14222717285156,
+              "expected_units": 164726071,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 19680,
+              "stop": 22560,
+              "units": 143840332,
+              "forward_s": 2.0925782510021236,
+              "backward_s": 4.270343334006611,
+              "loader_s": 0.5117605829727836,
+              "arrival_s": 8.001380750003591,
+              "wait_after_delivery_s": 2.9740987079967454,
+              "weight_send_s": 0.0988638329981768,
+              "gradient_return_s": 0.13126575000205776,
+              "tx": 13024299,
+              "rx": 13029163,
+              "system_used_gib": 98.97529602050781,
+              "physical_peak_gib": 111.32379150390624,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143840332,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 22560,
+              "stop": 24576,
+              "units": 100640855,
+              "forward_s": 2.4644342079955095,
+              "backward_s": 5.795073789995513,
+              "loader_s": 0.5089360420024605,
+              "arrival_s": 9.179242083002464,
+              "wait_after_delivery_s": 1.7962373749978724,
+              "weight_send_s": 0.07645929099817295,
+              "gradient_return_s": 0.08269383299921174,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 37.42970275878906,
+              "physical_peak_gib": 56.52432250976562,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100640855,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4652987356104031,
+          "sync_wait_s": 6.508400110760704e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.07185083299918915,
+          "gradient_merge_s": 0.14613625000129105,
+          "units": 409207258,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409207258
+        },
+        {
+          "step": 4,
+          "seconds": 11.580751083001815,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 24576,
+              "stop": 27872,
+              "units": 164647542,
+              "forward_s": 4.460774416998902,
+              "backward_s": 6.163934167001571,
+              "loader_s": 0.688296166004875,
+              "arrival_s": 11.377905875000579,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 228.63003540039062,
+              "physical_peak_gib": 309.44970703125,
+              "driver_gib": 276.37818908691406,
+              "expected_units": 164647542,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 27872,
+              "stop": 30752,
+              "units": 143827560,
+              "forward_s": 2.1033089149859734,
+              "backward_s": 4.412617751018843,
+              "loader_s": 0.5123664169805124,
+              "arrival_s": 7.418325833998097,
+              "wait_after_delivery_s": 3.959580041002482,
+              "weight_send_s": 0.13072879099854617,
+              "gradient_return_s": 0.06873729200015077,
+              "tx": 13024299,
+              "rx": 13029355,
+              "system_used_gib": 98.74543762207031,
+              "physical_peak_gib": 111.39508056640626,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143827560,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 30752,
+              "stop": 32768,
+              "units": 100799669,
+              "forward_s": 2.4314554180054984,
+              "backward_s": 5.69636949800406,
+              "loader_s": 0.5256572499965841,
+              "arrival_s": 9.331162416998268,
+              "wait_after_delivery_s": 2.046743458002311,
+              "weight_send_s": 0.07202541700098664,
+              "gradient_return_s": 0.07736487500005751,
+              "tx": 13024299,
+              "rx": 13029483,
+              "system_used_gib": 37.47834777832031,
+              "physical_peak_gib": 56.6484375,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100799669,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4702812783444206,
+          "sync_wait_s": 3.395899693714455e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03506816600202001,
+          "gradient_merge_s": 0.1443446250013949,
+          "units": 409274771,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409274771
+        },
+        {
+          "step": 5,
+          "seconds": 13.993860667000263,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 32768,
+              "stop": 36064,
+              "units": 164613543,
+              "forward_s": 6.086196250002104,
+              "backward_s": 6.985552916998131,
+              "loader_s": 0.5860468339997169,
+              "arrival_s": 13.724004125000647,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 219.54833984375,
+              "physical_peak_gib": 266.43772888183594,
+              "driver_gib": 232.30628967285156,
+              "expected_units": 164613543,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 36064,
+              "stop": 38944,
+              "units": 143938919,
+              "forward_s": 2.076285540970275,
+              "backward_s": 4.3361807909968775,
+              "loader_s": 0.5401514999975916,
+              "arrival_s": 7.201531083002919,
+              "wait_after_delivery_s": 6.522473041997728,
+              "weight_send_s": 0.06383645800087834,
+              "gradient_return_s": 0.07646795800246764,
+              "tx": 13024299,
+              "rx": 13029163,
+              "system_used_gib": 99.17289733886719,
+              "physical_peak_gib": 111.56427001953126,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143938919,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 38944,
+              "stop": 40960,
+              "units": 100768930,
+              "forward_s": 2.424988625003607,
+              "backward_s": 5.8062008319975575,
+              "loader_s": 0.49567375198967056,
+              "arrival_s": 10.468555833002029,
+              "wait_after_delivery_s": 3.2554482919986185,
+              "weight_send_s": 0.07472950000010314,
+              "gradient_return_s": 0.12943416599955526,
+              "tx": 13024299,
+              "rx": 13029611,
+              "system_used_gib": 37.37994384765625,
+              "physical_peak_gib": 56.47981262207032,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100768930,
+              "rank": 2
+            }
+          ],
+          "loss": 0.5061209719280931,
+          "sync_wait_s": 7.2750000981614e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.10678637499950128,
+          "gradient_merge_s": 0.14021733299887273,
+          "units": 409321392,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409321392
+        },
+        {
+          "step": 6,
+          "seconds": 14.103254499998002,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 40960,
+              "stop": 44256,
+              "units": 164670342,
+              "forward_s": 6.951945249998971,
+              "backward_s": 6.218212875002791,
+              "loader_s": 0.5774842920000083,
+              "arrival_s": 13.85991437499979,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 240.68824768066406,
+              "physical_peak_gib": 293.4938507080078,
+              "driver_gib": 259.31605529785156,
+              "expected_units": 164670342,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 44256,
+              "stop": 47136,
+              "units": 143880612,
+              "forward_s": 2.120299582980806,
+              "backward_s": 4.298378790990682,
+              "loader_s": 0.48971762496512383,
+              "arrival_s": 8.320472374998644,
+              "wait_after_delivery_s": 5.539442000001145,
+              "weight_send_s": 0.09667704199819127,
+              "gradient_return_s": 0.1037524579987803,
+              "tx": 13024299,
+              "rx": 13029483,
+              "system_used_gib": 99.16859436035156,
+              "physical_peak_gib": 111.55032348632812,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143880612,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 47136,
+              "stop": 49152,
+              "units": 100715337,
+              "forward_s": 2.3740272090035432,
+              "backward_s": 5.589327248999325,
+              "loader_s": 0.5333281680032087,
+              "arrival_s": 8.924320541998895,
+              "wait_after_delivery_s": 4.935593833000894,
+              "weight_send_s": 0.09380900000178372,
+              "gradient_return_s": 0.08660712499840884,
+              "tx": 13024299,
+              "rx": 13029931,
+              "system_used_gib": 36.985748291015625,
+              "physical_peak_gib": 56.529327392578125,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100715337,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4620760746943608,
+          "sync_wait_s": 6.854200182715431e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.08515816699946299,
+          "gradient_merge_s": 0.1355092079975293,
+          "units": 409266291,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409266291
+        },
+        {
+          "step": 7,
+          "seconds": 18.484274582999205,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 49152,
+              "stop": 52448,
+              "units": 164647547,
+              "forward_s": 8.220863832997566,
+              "backward_s": 8.168873166996491,
+              "loader_s": 1.7686515000023064,
+              "arrival_s": 18.270585666999978,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 241.42994689941406,
+              "physical_peak_gib": 302.3147277832031,
+              "driver_gib": 268.61256408691406,
+              "expected_units": 164647547,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 52448,
+              "stop": 55328,
+              "units": 143922475,
+              "forward_s": 2.106511126010446,
+              "backward_s": 4.386273583979346,
+              "loader_s": 1.4437168339791242,
+              "arrival_s": 8.259190875000058,
+              "wait_after_delivery_s": 10.011394791999919,
+              "weight_send_s": 0.0960912919981638,
+              "gradient_return_s": 0.07583829100258299,
+              "tx": 13024299,
+              "rx": 13029547,
+              "system_used_gib": 95.9384765625,
+              "physical_peak_gib": 111.74902343750001,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143922475,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 55328,
+              "stop": 57344,
+              "units": 100723308,
+              "forward_s": 2.4016963730064163,
+              "backward_s": 5.397415832998377,
+              "loader_s": 1.4280524580062774,
+              "arrival_s": 10.32686399999875,
+              "wait_after_delivery_s": 7.943721667001228,
+              "weight_send_s": 0.09176370899876929,
+              "gradient_return_s": 0.12414825000087149,
+              "tx": 13024299,
+              "rx": 13029931,
+              "system_used_gib": 37.51475524902344,
+              "physical_peak_gib": 56.72808837890625,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100723308,
+              "rank": 2
+            }
+          ],
+          "loss": 0.46262030705460067,
+          "sync_wait_s": 8.695799988345243e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.04656129100112594,
+          "gradient_merge_s": 0.14393554200069048,
+          "units": 409293330,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409293330
+        },
+        {
+          "step": 8,
+          "seconds": 17.108158250000997,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 57344,
+              "stop": 60640,
+              "units": 164807602,
+              "forward_s": 8.12587112500114,
+              "backward_s": 6.861196166002628,
+              "loader_s": 1.7301084589998936,
+              "arrival_s": 16.866931207998277,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 228.21630859375,
+              "physical_peak_gib": 298.88731384277344,
+              "driver_gib": 268.27760314941406,
+              "expected_units": 164807602,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 60640,
+              "stop": 63520,
+              "units": 143923615,
+              "forward_s": 2.138694166991627,
+              "backward_s": 4.358371083973907,
+              "loader_s": 1.4776386250159703,
+              "arrival_s": 8.294283250001172,
+              "wait_after_delivery_s": 8.572647957997106,
+              "weight_send_s": 0.09128345899807755,
+              "gradient_return_s": 0.07910908400299377,
+              "tx": 13024299,
+              "rx": 13029867,
+              "system_used_gib": 96.45086669921875,
+              "physical_peak_gib": 111.89857482910158,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143923615,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 63520,
+              "stop": 65536,
+              "units": 100772759,
+              "forward_s": 2.3839590010102256,
+              "backward_s": 5.368872499991994,
+              "loader_s": 1.3978017509980418,
+              "arrival_s": 10.469438500000251,
+              "wait_after_delivery_s": 6.397492707998026,
+              "weight_send_s": 0.08849258299960638,
+              "gradient_return_s": 0.07606825000038953,
+              "tx": 13024299,
+              "rx": 13030315,
+              "system_used_gib": 37.621673583984375,
+              "physical_peak_gib": 57.065460205078125,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100772759,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4535954548338744,
+          "sync_wait_s": 3.454200123087503e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03224416699958965,
+          "gradient_merge_s": 0.15199974999995902,
+          "units": 409503976,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409503976
+        },
+        {
+          "step": 9,
+          "seconds": 18.57379000000219,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 65536,
+              "stop": 68832,
+              "units": 164825121,
+              "forward_s": 8.944711583004391,
+              "backward_s": 7.5538562500005355,
+              "loader_s": 1.7132999170025869,
+              "arrival_s": 18.362264707997383,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 241.73854064941406,
+              "physical_peak_gib": 294.308837890625,
+              "driver_gib": 259.25514221191406,
+              "expected_units": 164825121,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 68832,
+              "stop": 71712,
+              "units": 143883218,
+              "forward_s": 2.118490082997596,
+              "backward_s": 4.340601292002248,
+              "loader_s": 1.4473633330198936,
+              "arrival_s": 8.284949249999045,
+              "wait_after_delivery_s": 10.077315457998338,
+              "weight_send_s": 0.060251625000091735,
+              "gradient_return_s": 0.15539237499979208,
+              "tx": 13024299,
+              "rx": 13029803,
+              "system_used_gib": 96.99668884277344,
+              "physical_peak_gib": 109.74534606933595,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143883218,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 71712,
+              "stop": 73728,
+              "units": 100770298,
+              "forward_s": 2.6074673760049336,
+              "backward_s": 5.4274659600014274,
+              "loader_s": 1.3701990449990262,
+              "arrival_s": 10.61063212499721,
+              "wait_after_delivery_s": 7.751632583000173,
+              "weight_send_s": 0.06522949999998673,
+              "gradient_return_s": 0.13524274999872432,
+              "tx": 13024299,
+              "rx": 13030635,
+              "system_used_gib": 37.958099365234375,
+              "physical_peak_gib": 57.58485412597657,
+              "driver_gib": 13.303863525390625,
+              "expected_units": 100770298,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4600148279530392,
+          "sync_wait_s": 3.0084000172792003e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.031606333002855536,
+          "gradient_merge_s": 0.15699654100171756,
+          "units": 409478637,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409478637
+        },
+        {
+          "step": 10,
+          "seconds": 17.546994874999655,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 73728,
+              "stop": 77024,
+              "units": 164639601,
+              "forward_s": 7.597985084004904,
+              "backward_s": 7.9369030830021075,
+              "loader_s": 1.6776164170005359,
+              "arrival_s": 17.325451250002516,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 242.8830108642578,
+              "physical_peak_gib": 308.2739715576172,
+              "driver_gib": 273.32545471191406,
+              "expected_units": 164639601,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 77024,
+              "stop": 79904,
+              "units": 143946403,
+              "forward_s": 2.11233762500342,
+              "backward_s": 4.375766707002185,
+              "loader_s": 1.4740249589958694,
+              "arrival_s": 8.261117625002953,
+              "wait_after_delivery_s": 9.064333624999563,
+              "weight_send_s": 0.09548300000096788,
+              "gradient_return_s": 0.07991750000292086,
+              "tx": 13024299,
+              "rx": 13029867,
+              "system_used_gib": 97.5709228515625,
+              "physical_peak_gib": 110.30784606933595,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143946403,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 79904,
+              "stop": 81920,
+              "units": 100800496,
+              "forward_s": 2.4558422100017196,
+              "backward_s": 5.378727247010829,
+              "loader_s": 1.3937222089989518,
+              "arrival_s": 9.675688917002844,
+              "wait_after_delivery_s": 7.649762332999671,
+              "weight_send_s": 0.08839295800135005,
+              "gradient_return_s": 0.08981400000266149,
+              "tx": 13024299,
+              "rx": 13030315,
+              "system_used_gib": 36.891021728515625,
+              "physical_peak_gib": 57.21334838867187,
+              "driver_gib": 11.604644775390625,
+              "expected_units": 100800496,
+              "rank": 2
+            }
+          ],
+          "loss": 0.45672353570525653,
+          "sync_wait_s": 7.31250001990702e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.05380049999803305,
+          "gradient_merge_s": 0.14480358400032856,
+          "units": 409386500,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409386500
+        },
+        {
+          "step": 11,
+          "seconds": 16.475013916002354,
+          "images": 8192,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 3296,
+              "first": 81920,
+              "stop": 85216,
+              "units": 164733756,
+              "forward_s": 7.557978666001873,
+              "backward_s": 6.721650499999669,
+              "loader_s": 1.832717123998009,
+              "arrival_s": 16.272632875003183,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 241.6106719970703,
+              "physical_peak_gib": 302.06651306152344,
+              "driver_gib": 265.78639221191406,
+              "expected_units": 164733756,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 2880,
+              "first": 85216,
+              "stop": 88096,
+              "units": 143977897,
+              "forward_s": 2.086657000007108,
+              "backward_s": 4.351242708042264,
+              "loader_s": 1.4329393339867238,
+              "arrival_s": 8.208390625000902,
+              "wait_after_delivery_s": 8.06424225000228,
+              "weight_send_s": 0.09429166699919733,
+              "gradient_return_s": 0.07784154099863372,
+              "tx": 13024299,
+              "rx": 13029803,
+              "system_used_gib": 97.76535034179688,
+              "physical_peak_gib": 110.86663818359376,
+              "driver_gib": 84.62440490722656,
+              "expected_units": 143977897,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 2016,
+              "first": 88096,
+              "stop": 90112,
+              "units": 100750406,
+              "forward_s": 2.4644571650060243,
+              "backward_s": 5.373418712002604,
+              "loader_s": 1.468081165006879,
+              "arrival_s": 9.747918584002036,
+              "wait_after_delivery_s": 6.524714291001146,
+              "weight_send_s": 0.09302012500120327,
+              "gradient_return_s": 0.0885143750019779,
+              "tx": 13024299,
+              "rx": 13030315,
+              "system_used_gib": 36.78886413574219,
+              "physical_peak_gib": 57.07968139648437,
+              "driver_gib": 11.604644775390625,
+              "expected_units": 100750406,
+              "rank": 2
+            }
+          ],
+          "loss": 0.461376713293966,
+          "sync_wait_s": 6.85419981891755e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.03212195800006157,
+          "gradient_merge_s": 0.13435204200141015,
+          "units": 409462059,
+          "shards": [
+            3296,
+            2880,
+            2016
+          ],
+          "micros": [
+            1792,
+            960,
+            144
+          ],
+          "expected_units": 409462059
+        },
+        {
+          "step": 12,
+          "seconds": 12.774421791997156,
+          "images": 2406,
+          "ranks": [
+            {
+              "reader": "self",
+              "count": 968,
+              "first": 90112,
+              "stop": 91080,
+              "units": 48376374,
+              "forward_s": 6.662320750001527,
+              "backward_s": 5.23425141700136,
+              "loader_s": 0.4684470419997524,
+              "arrival_s": 12.441380374999426,
+              "wait_after_delivery_s": 0.0,
+              "weight_send_s": 0.0,
+              "gradient_return_s": 0.0,
+              "tx": 0,
+              "rx": 0,
+              "system_used_gib": 235.4958953857422,
+              "physical_peak_gib": 304.98081970214844,
+              "driver_gib": 260.66844177246094,
+              "expected_units": 48376374,
+              "rank": 0
+            },
+            {
+              "reader": "self",
+              "count": 846,
+              "first": 91080,
+              "stop": 91926,
+              "units": 42275398,
+              "forward_s": 1.412184624990914,
+              "backward_s": 1.3101256669906434,
+              "loader_s": 0.44903925000107847,
+              "arrival_s": 3.4081339160002244,
+              "wait_after_delivery_s": 9.033246458999201,
+              "weight_send_s": 0.09464758400281426,
+              "gradient_return_s": 0.07753916599904187,
+              "tx": 13024299,
+              "rx": 13028523,
+              "system_used_gib": 97.07255554199219,
+              "physical_peak_gib": 111.47396850585938,
+              "driver_gib": 80.23013305664062,
+              "expected_units": 42275398,
+              "rank": 1
+            },
+            {
+              "reader": "self",
+              "count": 592,
+              "first": 91926,
+              "stop": 92518,
+              "units": 29549650,
+              "forward_s": 1.2734852909998153,
+              "backward_s": 2.6751723749985103,
+              "loader_s": 0.3875610420036537,
+              "arrival_s": 7.254002458001196,
+              "wait_after_delivery_s": 5.18737791699823,
+              "weight_send_s": 0.07183466700007557,
+              "gradient_return_s": 0.11934916700192844,
+              "tx": 13024299,
+              "rx": 13028843,
+              "system_used_gib": 36.97175598144531,
+              "physical_peak_gib": 56.983993530273445,
+              "driver_gib": 11.69500732421875,
+              "expected_units": 29549650,
+              "rank": 2
+            }
+          ],
+          "loss": 0.4614215566434813,
+          "sync_wait_s": 5.850000161444768e-05,
+          "coordinator_read_remote_s": 0.0,
+          "weight_pack_s": 0.0322959590012033,
+          "gradient_merge_s": 0.27816991600047913,
+          "units": 120201422,
+          "shards": [
+            968,
+            846,
+            592
+          ],
+          "micros": [
+            968,
+            846,
+            144
+          ],
+          "expected_units": 120201422
+        }
+      ]
+    }
+  }
+}

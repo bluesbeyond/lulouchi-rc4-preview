@@ -24,6 +24,10 @@ The fixed three-Mac run reused the 192-2 pair as its reference and completed the
 
 ![RC5 two-Mac probe export with measured alternative shards, physical memory peaks and gradient arrival spread](images/rc5-probe-192-2.png)
 
+## COCO segmentation full epochs
+
+The three-Mac fixed-pool test improved training throughput by 10.0% and saved 8.7% of end-to-end time compared with the matched pair. Validation mIoU fell by 4.46 percentage points. The record includes all four topologies, measured memory, gradient arrival timings, and the BatchNorm checkpoint audit. [COCO LR-ASPP fixed-pool measurements](coco-fixed-pool-results.md)
+
 ## Did the second machine save time?
 
 Compare the fastest measured single machine with the pair on the same samples, seed, effective batch and number of updates. A throughput speedup measures timed training steps after warm-up. A wall-time gain measures the time the short job actually saved, including launch. These are recorded short comparisons.
