@@ -14,10 +14,15 @@ Run PyTorch training on Apple Silicon Macs with measured workload placement, nod
 - Prepared fits track sustained memory pressure and coordinator wait, trial small per-node changes, and resume from verified checkpoints after a transient training-link failure.
 - Try experimental live membership with a previously qualified MacBook. Measured improvement determines whether it stays.
 
-In the measured RC5 iNaturalist setup, fixed pairs saved 16.53% and 24.63% of the fit command time compared with the faster single-Mac epoch. The fixed three-Mac run saved another 11.45% compared with the pair using the same coordinator. Each fit committed all 500,000 samples and verified its final checkpoint. Earlier DETR and YOLOS-Ti measurements and their individual test boundaries are recorded separately. [Compare the measured runs](docs/manual/appendix.md)
+## Full-epoch benchmarks
+
+| Workload | Measured result |
+| --- | --- |
+| [iNaturalist 2021 · ResNet-50](docs/manual/inaturalist-resnet50-results.md) | 500,000 images. Three Macs finished in **33 min 48 s**, saving **11.45%** versus the pair with the same coordinator. |
+| [COCO · LR-ASPP semantic segmentation](docs/manual/coco-fixed-pool-results.md) | 92,518 images. Three Macs finished in **176.79 s**, saving **8.7%** versus the pair. Validation mIoU fell **4.46 percentage points**. |
+
+[All benchmark and recovery evidence](docs/manual/appendix.md)
 
 ## License and contributions
 
 [BSD-3-Clause license](LICENSE) · [Third-party notices, data terms and disclaimer](NOTICE.md) · [Contribution and issue reporting](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
-
-![Measured YOLOS-Ti training, memory and short-test comparison](docs/manual/images/06-vit.png)

@@ -1,4 +1,6 @@
-# COCO LR-ASPP fixed-pool measurements
+# Multi-Mac COCO training with LR-ASPP
+
+The three-Mac run completed a full epoch in **176.79 s**, saving **8.7%** versus the pair. Validation mIoU fell from **39.27%** to **34.80%**.
 
 Measured on 8 December 2026 with an RC4-derived test build that added multi-worker planning and per-node physical-memory sampling to the fixed-pool COCO runner. The published RC5 COCO example accepts one or two shares. See the [RC5 example](https://github.com/bluesbeyond/lulouchi-rc4-preview/blob/v0.7.0rc5/docs/manual/04-coco.md) and the [benchmark records](coco-fixed-pool-results.json).
 
@@ -12,6 +14,8 @@ The selected three-Mac probe used shards **3,296 / 2,880 / 2,016** and physical 
 
 ## Complete epochs
 
+![Horizontal comparisons for all four COCO runs. Three Macs reduce elapsed time from 193.54 to 176.79 seconds versus two Macs. Validation mIoU decreases from 39.27% to 34.80%.](images/coco-lraspp-epoch.png)
+
 Memory values are the maximum physical-use samples for each rank, in coordinator-first order. Throughput divides all training images by the measured training window. End-to-end time includes startup, training, checkpoint publication, validation and shutdown. Data staging and probes were timed separately.
 
 | Topology | Shards | Physical microbatches | Training images/s | End-to-end (s) | Peak physical use (GiB) | Final training loss | Validation mIoU |
@@ -24,3 +28,11 @@ Memory values are the maximum physical-use samples for each rank, in coordinator
 The three-Mac run improved training throughput by **10.0%** and saved **16.75 s (8.7%)** of end-to-end time versus the pair. Its end-to-end speedup over the fastest single-Mac run was **1.47×**. Mean coordinator wait fell from **665.10 ms** to **4.33 ms**. The three-Mac coordinator still spent **12.93 s per update** on forward and backward work, including its loss computation. The workers had already delivered their gradients for an average of **6.46 s** and **4.51 s** before the last rank finished. Both timings matter when evaluating a split.
 
 Three-Mac validation mIoU was **4.46 percentage points lower** than the pair. The checkpoint audit counted 216 native BatchNorm updates per layer for three Macs and 80 for the pair. Per-rank microbatch sizes changed the BatchNorm sample groups. The contribution of those statistics to the score difference remains unmeasured. These measurements establish the speed and memory behavior of this fixed-pool configuration. The quality gap remains open.
+
+## Run the workload
+
+1. Follow the [COCO segmentation guide](04-coco.md) to register the official images and masks, then prepare node-local data for the Macs you will use.
+2. Verify exact loss denominators and qualify the physical microbatches with a probe before timing a full epoch. Keep the dataset manifest, seed, initial weights and effective batch fixed across topologies.
+3. Compare the run's step records, total time and validation score. The [machine-readable benchmark record](coco-fixed-pool-results.json) includes each layout, measured rank timings and the sample audit.
+
+[iNaturalist ResNet-50 benchmark](inaturalist-resnet50-results.md) · [Benchmark appendix](appendix.md)

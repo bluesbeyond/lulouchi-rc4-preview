@@ -2,27 +2,7 @@
 
 ## RC5 iNaturalist full epochs
 
-Two 192 GiB M2 Ultra Macs trained the original ResNet-50 on all 500,000 iNaturalist 2021 train_mini JPEGs with effective batch 1,280. All four runs committed 391 updates and verified the full sample ledger and final checkpoint. The two independent single-Mac runs used local copies of the same manifest. Rank 0 is the coordinator and appears first in each probe layout.
-
-| Coordinator | Shards | Physical microbatches | Mean physical peaks | Arrival gap / coordinator wait | Probe images/s |
-| --- | --- | --- | --- | --- | ---: |
-| 192-2 | 768 + 512 | 400 + 336 | 62.62% / 60.52% | 0.179 s / 0.179 s | 209.50 |
-| 192-1 | 768 + 512 | 368 + 320 | 60.75% / 58.63% | 0.318 s / 0.073 s | 210.08 |
-
-Both selected layouts were inside the target band on each Mac. For coordinator 192-2, a trial with the same shard sizes and smaller microbatches reached 240.01 images/s over the probe, with physical peaks of 54.8% and 58.7% and an arrival gap of 0.616 s. The published plan met the memory goal on both Macs and had the smallest arrival gap among its eligible trials. Follow the [full-epoch qualification procedure](acceptance.md#qualify-the-full-epoch-layout) on your devices.
-
-| Run | Training images/s | Fit command wall time | Throughput gain | Wall time saved | Last-update loss |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 192-2 single | 165.31 | 3,039.07 s | reference | reference | 8.954190 |
-| 192-1 single | 164.62 | 3,051.59 s | | | 8.954190 |
-| 192-2 coordinator, pair | 219.82 | 2,290.50 s | 32.97% | 24.63% | 8.965106 |
-| 192-1 coordinator, pair | 198.35 | 2,536.73 s | 19.99% | 16.53% | 8.922947 |
-
-Pair gains use the faster single-Mac epoch as the reference. The two pair directions saved 12 min 29 s and 8 min 22 s, respectively. Fit command wall time includes startup and final checkpoint publication. Preparation and the short probe were timed separately. See [Chapter 8](08-recovery.md#rc5-physical-run-evidence) for the measured live adjustments and the separate link recovery drill.
-
-The fixed three-Mac run reused the 192-2 pair as its reference and completed the same 500,000 samples in 2,028.31 s. See the [three-Mac result](07-three-macs.md#rc5-fixed-three-mac-result) for the measured gains, rollbacks and temperature conditions.
-
-![RC5 two-Mac probe export with measured alternative shards, physical memory peaks and gradient arrival spread](images/rc5-probe-192-2.png)
+The RC5 three-Mac run completed 500,000 ResNet-50 training images in 2,028.31 s, saving 11.45% versus the pair with the same coordinator. The dedicated page includes both single-Mac baselines, both coordinator directions, measured probe layouts, and links to the walkthrough and recovery evidence. [iNaturalist ResNet-50 full epochs](inaturalist-resnet50-results.md)
 
 ## COCO segmentation full epochs
 
