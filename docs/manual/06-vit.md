@@ -43,3 +43,13 @@ For the matching pair set `entry` to the worker's `yolos_resident.py` and `upstr
 For the verified pair, replace `--steps 4` with `--epoch --state-dir "$LAB/yolos/state"`, and keep the settled shard and microbatch plan. Follow Chapter 5 for a planned recycle. Check the coverage and final checkpoint, then read COCO validation stats. The full Group A epoch kept the original validation split and processed all 5,000 images.
 
 ![YOLOS-Ti replay showing completed updates, loss and per-node memory](images/06-vit.png)
+
+## Canvas-aware single-Mac full epoch
+
+A follow-up test runner used effective batch **128** and capped the estimated attention element count at **70% of `INT_MAX`**. On M2 Ultra, a separate numerical safeguard further limited the physical microbatch by token rows. The run used the same pinned native model and loss, read its local COCO data, and completed **118,287 training images**, **925 updates** and **5,000 validation images**.
+
+| Layout | Training images/s | End-to-end time | Physical use, median / peak GiB | Metal driver peak | Final training loss | Validation bbox AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M2 Ultra, 192 GiB | 12.11 | 10,312.76 s | 113.02 / 124.17 | 25.65 GiB | 3.8850 | 0.249% |
+
+Training throughput counts committed updates. End-to-end time includes initialization, planned memory recycling and validation. Physical use is the median of per-update peaks and the highest recorded training peak. The earlier two-Mac evidence used effective batch **64**. Use the same effective batch, index cap and dataset order when comparing layouts in this follow-up protocol.
