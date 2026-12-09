@@ -1,5 +1,9 @@
 # Appendix. Read the speed, effort and safety evidence
 
+## Measurement conditions
+
+The M3 Ultra was measured in normal workstation use with routine background activity left in place. The documented rates describe each workload and configuration in its recorded environment. The short probes qualified settings for each run. A larger physical microbatch may run up against unified-memory bandwidth or enter a less efficient MPS execution regime, lowering images per second even when it fits comfortably. This is a possible explanation for an M3 single-Mac result below the M2 rate. An isolated physical-microbatch sweep with the same image shapes and stage timings would be needed to compare the throughput optima and test that explanation.
+
 ## RC5 iNaturalist full epochs
 
 The RC5 three-Mac run completed 500,000 ResNet-50 training images in 2,028.31 s, saving 11.45% versus the pair with the same coordinator. The dedicated page includes both single-Mac baselines, both coordinator directions, measured probe layouts, and links to the walkthrough and recovery evidence. [iNaturalist ResNet-50 full epochs](inaturalist-resnet50-results.md)

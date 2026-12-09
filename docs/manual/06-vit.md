@@ -42,6 +42,8 @@ For the matching pair set `entry` to the worker's `yolos_resident.py` and `upstr
 
 For the verified pair, replace `--steps 4` with `--epoch --state-dir "$LAB/yolos/state"`, and keep the settled shard and microbatch plan. Follow Chapter 5 for a planned recycle. Check the coverage and final checkpoint, then read COCO validation stats. The full Group A epoch kept the original validation split and processed all 5,000 images.
 
+The Group A measurements used an M3 Ultra with routine system and background activity. Throughput depends on the actual number of images and tokens processed together. Larger physical microbatches can fit in memory while taking longer per image. [Measurement conditions](appendix.md#measurement-conditions)
+
 ![YOLOS-Ti replay showing completed updates, loss and per-node memory](images/06-vit.png)
 
 ## Canvas-aware single-Mac full epoch

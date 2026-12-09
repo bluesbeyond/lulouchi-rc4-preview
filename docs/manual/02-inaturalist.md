@@ -102,6 +102,6 @@ An empty-directory acceptance run of the preceding RC4 candidate used Python 3.1
 | M3 Ultra alone | 128 / 16 | 2.47 s | 51.85 |
 | M3 Ultra coordinator and M2 Ultra worker | 128 / 16 | 26.84 s | 4.77 |
 
-The prepared path stages images locally but still distributes changing parameters and gathers gradients. At effective batch 8, that design is slower for this workload. Keep this exercise for setup and replay, and use the separately measured resident-replica cases to evaluate acceleration. The timings exclude preparation and the short probe.
+The prepared path stages images locally but still distributes changing parameters and gathers gradients. At effective batch 8, that design is slower for this workload. Keep this exercise for setup and replay, and use the separately measured resident-replica cases to evaluate acceleration. The timings exclude preparation and the short probe. The M3 Ultra ran with routine system and background activity. [Measurement conditions](appendix.md#measurement-conditions)
 
 ![Current two-Mac resource replay and the final committed update](images/02-inat-pair.png)

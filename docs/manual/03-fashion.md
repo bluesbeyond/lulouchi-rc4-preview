@@ -49,6 +49,6 @@ python -m examples.native_training.read_comparison fashion epoch --data "$FASHIO
 python -m json.tool "$LAB/fashion/solo-epoch/result.json"
 ~~~
 
-The native batch-64 benchmark took about 3 seconds on the faster single Mac and more than 27 seconds as a pair. The small model is useful for checking setup and loss parity. The criterion for keeping a second Mac is a measured reduction in total time. See the appendix for positive detection results.
+The native batch-64 test took about 3 seconds on the faster single Mac and more than 27 seconds as a pair. These timings describe the tutorial model and the selected settings. The small model is useful for checking setup and loss parity. The criterion for keeping a second Mac is a measured reduction in total time. [Measurement conditions and detection results](appendix.md#measurement-conditions)
 
 ![Archived FashionMNIST monitor illustrating the committed sample ledger and physical-batch changes](../assets/adaptive-batch-monitor.png)

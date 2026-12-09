@@ -11,6 +11,8 @@ These profiles describe the machines underlying the recorded examples. Group lab
 
 The two Macs use a direct Thunderbolt bridge for training traffic. The recorded iNaturalist pair used A1 as coordinator. The main reported DETR result used A1 as coordinator. The main reported YOLOS-Ti result used A2. Their physical hardware and macOS versions are from the iNaturalist resource archive. The accepted RC4 setup used native arm64 Python 3.11.9, PyTorch 2.7.1, TorchVision 0.22.1 and MPS, with OpenSSH for peer launch and data preparation. [Benchmarks and measurement boundaries](appendix.md) · [Resource replay of the measured pair](02-inaturalist.md#group-a-setup-acceptance-on-two-physical-macs)
 
+A1 was measured with routine system and background activity. Read its timings in the context of the workload and selected physical microbatch. [Measurement conditions](appendix.md#measurement-conditions)
+
 ## Group B · Three-Mac elasticity group
 
 Studio1 and Studio2 below are role labels for the walkthrough. Studio2 is the coordinator for the documented new run.

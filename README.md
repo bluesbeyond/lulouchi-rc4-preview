@@ -30,6 +30,8 @@ Check each worker and measure a starting split before a full run. The resource a
 
 Time saved is relative to the single Mac shown unless another baseline is named. Each linked report gives its timing window, actual memory and validation results. The LR-ASPP three-Mac run used an RC4-derived test build and its validation mIoU fell by 4.46 percentage points versus the pair. The DETR M2 time adds a successful standalone validation pass to the original training window. The chapter also gives the observed elapsed time from the original launch through recovery.
 
+The M3 Ultra runs used a normally active system with routine background activity. The results describe the recorded training configurations. A larger physical microbatch can reduce throughput if memory traffic or MPS execution becomes the bottleneck. This is one possible explanation for a slower M3 result. [Measurement conditions](docs/manual/appendix.md#measurement-conditions)
+
 ### What the examples exercise
 
 | Example | Training path | Measured outcome |
