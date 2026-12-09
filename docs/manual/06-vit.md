@@ -46,6 +46,8 @@ The Group A measurements used an M3 Ultra with routine system and background act
 
 ![YOLOS-Ti replay showing completed updates, loss and per-node memory](images/06-vit.png)
 
+[Matched full epochs on one, two and three Macs](yolos-ti-full-epoch-results.md)
+
 ## Canvas-aware single-Mac full epoch
 
 A follow-up test runner used effective batch **128** and capped the estimated attention element count at **70% of `INT_MAX`**. On M2 Ultra, a separate numerical safeguard further limited the physical microbatch by token rows. The run used the same pinned native model and loss, read its local COCO data, and completed **118,287 training images**, **925 updates** and **5,000 validation images**.

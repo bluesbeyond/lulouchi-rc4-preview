@@ -78,16 +78,21 @@ The [recorded detection cases](replay.html) provide read-only benchmark and epoc
 
 ## Matched full-epoch comparison
 
-All three runs trained on the same **118,287** COCO training images in the same order with the same initial weights. Effective batch **128** gave **925** optimizer updates. Each run evaluated the **5,000** validation images. Training throughput counts committed steps. Physical memory shows the median of per-step peaks and the highest recorded training peak, including system and training use.
+All four runs trained on the same **118,287** COCO training images in the same order with the same initial weights. Effective batch **128** gave **925** optimizer updates. Each run evaluated the **5,000** validation images. Training throughput counts committed steps. Physical memory shows the median of per-step peaks and the highest recorded training peak, including system and training use.
 
 | Layout | Training images/s | Elapsed time | Physical memory, median / peak GiB | Last training loss | Validation bbox AP |
 | --- | ---: | ---: | --- | ---: | ---: |
 | M2 Ultra solo, 192 GiB | 5.79 | 21,715.17 s | 115.78 / 123.79 | 23.972964 | 0.019% |
 | M3 Ultra solo, 512 GiB | 5.25 | 23,968.37 s | 307.50 / 343.27 | 24.836295 | 0.042% |
 | M3 Ultra coordinator, 512 GiB, with M2 Ultra, 192 GiB | 8.74 | 15,229.99 s | M3 307.25 / 331.04, M2 107.52 / 129.48 | 24.655996 | 0.039% |
+| M3 Ultra coordinator, 512 GiB, with M2 Ultra, 192 GiB, and M2 Max, 96 GiB | 10.07 | 13,428.29 s | M3 228.01 / 311.64, M2 95.51 / 116.93, M2 Max 54.43 / 59.53 | 24.486679 | 0.036% |
 
 The pair trained at **1.51×** the M2 rate and **1.67×** the M3 rate. Using the elapsed times in the table, the pair saved **29.9%** versus M2 and **36.5%** versus M3. Median physical use was **60.3%** on M2 solo, **60.1%** on M3 solo, and **60.0% / 56.0%** on the pair.
 
-The M3 solo and paired elapsed times include the first launch, recovery and validation. In the M2 run, validation hit the memory guard after training completed. The M2 table entry sums the original training window and the successful validation from the final checkpoint. The observed time from first launch to successful validation was **25,541.93 s**, including failed attempts and the interval before validation restarted. Each AP value describes one early epoch. The DETR full-epoch record covers single Macs and a two-Mac pool.
+The M3 solo and paired elapsed times include the first launch, recovery and validation. In the M2 run, validation hit the memory guard after training completed. The M2 table entry sums the original training window and the successful validation from the final checkpoint. The observed time from first launch to successful validation was **25,541.93 s**, including failed attempts and the interval before validation restarted. Each AP value describes one early epoch.
 
 The M3 Ultra ran with routine system and background activity. Both solo runs were near 60% physical memory use, which measures occupancy. If a larger physical microbatch increases unified-memory traffic or MPS processing time per image, it can reduce throughput. That may explain part of the M3 solo result. A matched sweep over physical microbatch sizes and padded image shapes would test whether each Mac was near its throughput optimum. [Measurement conditions](appendix.md#measurement-conditions)
+
+## Three-Mac run configuration
+
+The tested three-Mac runner used local COCO data and full model replicas with FP32 gradient reduction. It used shards **52 / 56 / 20 → 68 / 56 / 4** and reference microbatches **48 / 14 / 3 → 32 / 8 / 1**, in coordinator-first order. A four-update probe qualified the setup using the original loss and an area-aware microbatch capped by each node’s 60% physical-memory target and the 70% encoder-attention index budget. The training record includes **4 / 4 / 5** per-rank steps with peaks over the memory target before recovery. Later segments used a 1.5 GiB margin below the MacBook’s target to checkpoint and recycle the resident replicas before more memory accumulated. The distributed three-Mac measurement used the extended resident test runner. It recorded **1.13×** elapsed-time speed relative to the pair. The coordinator averaged **0.023 s** of post-compute gradient wait per update. Training throughput in the qualifying probe was **10.59 images/s**.

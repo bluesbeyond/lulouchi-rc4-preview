@@ -23,6 +23,8 @@ Compare the fastest measured single machine with the pair on the same samples, s
 
 The separate DETR full-epoch comparison matches two single-Mac runs and the pair across 118,287 training images, 925 updates and 5,000 validation images. Training throughput was 5.79 img/s on M2 Ultra, 5.25 img/s on M3 Ultra and 8.74 img/s on the pair. The paired elapsed time from first launch through recovery and validation was 4 h 14 min. [DETR full-epoch timing and memory](05-detr.md#matched-full-epoch-comparison)
 
+The matched three-Mac DETR run processed the same 118,287 images in 13,428.29 s, at 10.07 training images/s. [Three-Mac DETR configuration](05-detr.md#three-mac-run-configuration)
+
 In its own full-epoch run, the YOLOS pair processed 118,287 training images, completed 1,849 updates and evaluated 5,000 validation images in 1 h 33 min 13 s. Training throughput during committed updates was 21.84 img/s. [YOLOS-Ti training records](06-vit.md)
 
 ## Did it still train?
