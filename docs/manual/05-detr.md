@@ -72,17 +72,20 @@ A planned recycle writes `recycle.json` in the segment. Both machines save the s
 
 ## Step 4. Read the replay
 
-The [recorded detection cases](replay.html) provide a read-only copy of benchmark and epoch measurements. In the appendix, the 1.36× rate is explicitly a matched short test. The 118,287-image epoch establishes that the pair trained successfully and its loss decreased. Per-step host memory is recorded as a physical peak in GiB.
+The [recorded detection cases](replay.html) provide read-only benchmark and epoch measurements. The 1.36× rate in the appendix comes from a 512-image short test. The full-epoch table below uses all 118,287 training images. Per-step host memory is recorded as a physical peak in GiB.
 
 ![Replay of the completed DETR epoch with measured memory and training loss](images/05-detr.png)
 
 ## Matched full-epoch comparison
 
-Both layouts trained on all **118,287** COCO training images, in the same sample order and with the same initial weights. Effective batch **128** gave **925** optimizer updates. Both evaluated the 5,000-image validation split. Training throughput counts committed steps. Physical memory shows the median of per-step peaks and the highest recorded training peak.
+All three runs trained on the same **118,287** COCO training images in the same order with the same initial weights. Effective batch **128** gave **925** optimizer updates. Each run evaluated the **5,000** validation images. Training throughput counts committed steps. Physical memory shows the median of per-step peaks and the highest recorded training peak, including system and training use.
 
 | Layout | Training images/s | Elapsed time | Physical memory, median / peak GiB | Last training loss | Validation bbox AP |
 | --- | ---: | ---: | --- | ---: | ---: |
-| M2 Ultra, 192 GiB | 5.79 | 21,715.17 s | 115.78 / 123.79 | 23.972964 | 0.019% |
-| M3 Ultra, 512 GiB, with M2 Ultra, 192 GiB | 8.74 | 15,229.99 s | M3 307.25 / 331.04, M2 107.52 / 129.48 | 24.655996 | 0.039% |
+| M2 Ultra solo, 192 GiB | 5.79 | 21,715.17 s | 115.78 / 123.79 | 23.972964 | 0.019% |
+| M3 Ultra solo, 512 GiB | 5.25 | 23,968.37 s | 307.50 / 343.27 | 24.836295 | 0.042% |
+| M3 Ultra coordinator, 512 GiB, with M2 Ultra, 192 GiB | 8.74 | 15,229.99 s | M3 307.25 / 331.04, M2 107.52 / 129.48 | 24.655996 | 0.039% |
 
-The pair trained at **1.51×** the M2 single-Mac rate. The pair's elapsed time includes the first launch, recovery and validation. The single-Mac training completed before validation hit the memory guard. Its reported elapsed time sums the original training window and the successful validation from the final checkpoint. The elapsed time from the single-Mac first launch to successful validation was **25,541.93 s**, including failed attempts and the interval before validation restarted. Both AP values describe one early epoch.
+The pair trained at **1.51×** the M2 rate and **1.67×** the M3 rate. Using the elapsed times in the table, the pair saved **29.9%** versus M2 and **36.5%** versus M3. Median physical use was **60.3%** on M2 solo, **60.1%** on M3 solo, and **60.0% / 56.0%** on the pair.
+
+The M3 solo and paired elapsed times include the first launch, recovery and validation. In the M2 run, validation hit the memory guard after training completed. The M2 table entry sums the original training window and the successful validation from the final checkpoint. The observed time from first launch to successful validation was **25,541.93 s**, including failed attempts and the interval before validation restarted. Each AP value describes one early epoch. The DETR full-epoch record covers single Macs and a two-Mac pool.
