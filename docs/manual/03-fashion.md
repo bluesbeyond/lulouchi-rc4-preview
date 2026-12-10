@@ -49,6 +49,6 @@ python -m examples.native_training.read_comparison fashion epoch --data "$FASHIO
 python -m json.tool "$LAB/fashion/solo-epoch/result.json"
 ~~~
 
-The native batch-64 test took about 3 seconds on the faster single Mac and more than 27 seconds as a pair. These timings describe the tutorial model and the selected settings. The small model is useful for checking setup and loss parity. The criterion for keeping a second Mac is a measured reduction in total time. [Measurement conditions and detection results](appendix.md#measurement-conditions)
+At effective batch 64, the M2 Ultra completed the full epoch and test pass in 2.91 s. The fastest pair, with M2 Ultra coordinating M3 Ultra, took 28.89 s. For this small MLP workload, communication and synchronization took more time than distributing the computation saved. All four configurations reached 50.92% test accuracy. The example checks setup, loss parity and replay. [Measurement conditions and detection results](appendix.md#measurement-conditions)
 
 ![Archived FashionMNIST monitor illustrating the committed sample ledger and physical-batch changes](../assets/adaptive-batch-monitor.png)
