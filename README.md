@@ -34,9 +34,9 @@ Elapsed times cover a full training epoch and the timing window described in eac
 
 ### Model compute and shard allocation
 
-[![Estimated forward compute shares for ResNet-50, LR-ASPP, DETR-R50 and YOLOS-Ti](docs/assets/multi-mac-compute-overview.png)](docs/assets/multi-mac-training-report.png)
+The figure compares measured training time, throughput, memory use and validation across five numbered Macs. It also shows how forward computation is distributed at a representative input size for each model. One G MAC is one billion multiply-accumulate operations.
 
-The overview estimates how each model’s forward computation is distributed at a representative image size. One G MAC is one billion multiply-accumulate operations. The [full-size training figure](docs/assets/multi-mac-training-report.png) lists the five numbered Macs and the measured run settings, throughput, memory and validation results.
+![Full multi-Mac training comparison showing hardware, run settings, results and model compute](docs/assets/multi-mac-training-report.png)
 
 ## License and contributions
 
