@@ -36,7 +36,7 @@ Elapsed times cover a full training epoch and the timing window described in eac
 
 [![Estimated forward compute shares for ResNet-50, LR-ASPP, DETR-R50 and YOLOS-Ti](docs/assets/multi-mac-compute-overview.png)](docs/assets/multi-mac-training-report.png)
 
-The overview estimates how each model’s forward computation is distributed at a representative image size. One G MAC is one billion multiply-accumulate operations. The [full-size training figure](docs/assets/multi-mac-training-report.png) lists the five numbered Macs and the measured run settings, throughput, memory and validation results.
+The overview estimates forward work at a representative image size. GMAC counts billions of multiply-accumulate operations. Each multiply and add counts separately, so 1 GMAC corresponds to 2 GFLOP in these estimates. GFLOP per image describes work per image, while GFLOP/s describes a rate. The full figure includes a glossary, the five numbered Macs and the measured training results. [Full-size training figure](docs/assets/multi-mac-training-report.png) · [Floating-point counting convention](https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-7.1.1/conceptual/pipeline-metrics.html#flop-counting-conventions)
 
 ## License and contributions
 
